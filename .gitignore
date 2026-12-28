@@ -1,0 +1,33 @@
+# secretos y claves (NUNCA subir)
+.newpw
+.newhash
+install_key.txt
+foto.b64
+backend/api/config.php
+phpsite/
+backend/uploads/*
+backend/cv/*
+backend/music/*
+!backend/uploads/.gitkeep
+
+# artefactos de build y pruebas
+*.png
+*.webp
+*.zip
+*.whl
+*.f32
+ta_site/
+zipstage/*
+!zipstage/LEEME.txt
+lib/
+tools/node_modules/
+__pycache__/
+test*.html
+*.bak
+*.bak2
+*.bak_F
+*.bak.html
+bak*/
+check*.py
+v5.html
+patch_test.html

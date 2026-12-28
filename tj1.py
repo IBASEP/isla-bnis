@@ -1,0 +1,17 @@
+from tlib import *
+def run(pg, ev):
+    ev("document.getElementById('help').style.display='none'; __d.setChar(0)")
+    ev("['bbazz','url','edps','sobre','boveda'].forEach(k=>__d.PROG.visited[k]=true); __d.PROG.disc.chispa=true; __d.pets.forEach(p=>{if(!p.found) __d.foundPet(p)})")
+    pg.wait_for_timeout(600); ev("document.querySelector('#mOk')&&document.querySelector('#mOk').click()")
+    ev("__d.warpTo('musica')"); pg.wait_for_timeout(2500)
+    ev("document.querySelector('#mOk')&&document.querySelector('#mOk').click()")
+    pg.screenshot(path='j1-stage0.png')
+    ev("(()=>{const p=__d.player; p.x=0; p.z=14; p.y=0; })()"); pg.wait_for_timeout(1200)
+    pg.screenshot(path='j1-stage1.png')
+    ev("__d.showStart()"); pg.wait_for_timeout(3500)
+    pg.screenshot(path='j1-show1.png')
+    pg.wait_for_timeout(4000); pg.screenshot(path='j1-show2.png')
+    print(ev("[__d.SHOW.on, __d.SHOW.ph, __d.player.y, __d.player.ctl]"))
+    pg.keyboard.press('KeyE'); pg.wait_for_timeout(800)
+    print(ev("[__d.SHOW.on, __d.player.ctl, __d.player.y]"))
+session(run, w=1100, h=680, wait=3500)

@@ -1,0 +1,20 @@
+from tlib2 import session
+def run(pg, ev):
+    ev("window.__s6dbg=1")
+    ev("window.__d.warpTo('valle',true)"); pg.wait_for_timeout(3000)
+    for n in (1,2,3):
+        ev("window.__d.CITY.bonusStart(%d)"%n); pg.wait_for_timeout(2300)
+        if n<3: ev("(()=>{const B=window.__d.CITY.getB(); B.stars=7; B.y=B.sh.LEN-120; B.x=B.big.x;})()")
+        else: ev("(()=>{const B=window.__d.CITY.getB(); B.score=20;})()")
+        pg.wait_for_timeout(3500)
+        print(n,'sup',ev("JSON.stringify(window.__d.CITY.ST.sup)"), ev("JSON.stringify(window.__d.CITY.BON)"), ev("JSON.stringify([window.__d.PROG.disc.bon_1,window.__d.PROG.disc.bon_2,window.__d.PROG.disc.bon_3])"))
+        pg.screenshot(path='/tmp/w%d.png'%n)
+        ev("window.__d.CITY.endSup(true)")
+    pg.wait_for_timeout(2500)
+    print('unl', ev("window.__d.PROG.unl.kidklown"), ev("window.__d.getModalOpen()"))
+    pg.screenshot(path='/tmp/kk0.png')
+    ev("window.__d.closeModal&&window.__d.closeModal()")
+    ev("window.__d.setChar(window.__d.CHARS.findIndex(c=>c.id==='kidklown'))"); pg.wait_for_timeout(800)
+    ev("(()=>{const d=window.__d; d.cam.zoom=.35; d.cam.pitch=.25; d.cam.yaw=Math.PI;})()"); pg.wait_for_timeout(900)
+    pg.screenshot(path='/tmp/kk1.png')
+session(run, 900, 600, False, 3500)

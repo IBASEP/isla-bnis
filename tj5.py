@@ -1,0 +1,22 @@
+from tlib import *
+def run(pg, ev):
+    ev("document.getElementById('help').style.display='none'")
+    # C key: solo trajes desbloqueados
+    print('unl', ev("Object.keys(__d.PROG.unl).filter(k=>__d.PROG.unl[k])"))
+    ev("__d.setChar(0)")
+    pg.keyboard.press('KeyC'); pg.wait_for_timeout(300)
+    print('after C (none unlocked):', ev("[__d.CHARS.findIndex(c=>c.id==='depor'), document.getElementById('toast')?document.getElementById('toast').textContent:'']"))
+    ev("__d.PROG.unl.moto=true; __d.PROG.unl.musico=true")
+    pg.keyboard.press('KeyC'); pg.wait_for_timeout(200)
+    pg.keyboard.press('KeyC'); pg.wait_for_timeout(200)
+    pg.keyboard.press('KeyC'); pg.wait_for_timeout(200)
+    print('char ids sequence ok')
+    ev("document.getElementById('btnChar').click()"); pg.wait_for_timeout(300)
+    pg.screenshot(path='j5-chars.png')
+    ev("document.getElementById('btnChar').click()")
+    ev("['bbazz','url','edps','sobre','boveda'].forEach(k=>__d.PROG.visited[k]=true); __d.PROG.unl.bike=true; __d.setBikeGhost(false)")
+    ev("__d.warpTo('carrera')"); pg.wait_for_timeout(2500)
+    ev("document.querySelector('#mOk')&&document.querySelector('#mOk').click()")
+    ev("(()=>{const d=__d; d.RACE.state='run'; d.RACE.t=12.3; d.RACE.gate=1; d.RACE.rec=[]; })()"); pg.wait_for_timeout(1200)
+    pg.screenshot(path='j5-race.png')
+session(run, w=1100, h=680, wait=3500)

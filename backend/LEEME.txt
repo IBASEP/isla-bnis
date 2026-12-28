@@ -1,0 +1,36 @@
+ISLA BNIS · INSTALACIÓN EN isbastian.com
+=========================================
+
+Contenido
+  projects/portafolio/index.html   El juego (apunta a /api).
+  projects/portafolio/api/         Servicios: ranking, buzón, visitas, música + config.php (claves) e install.php.
+  projects/portafolio/panel/       Panel de administración (isbastian.com/panel).
+  htaccess-raiz.txt                Reglas para que isbastian.com muestre esa carpeta (no se sube como archivo).
+
+Pasos (cPanel)
+  1. Administrador de archivos > public_html > Subir este ZIP > Extraer.
+     Quedan: public_html/projects/portafolio/{index.html, api/, panel/}
+     (puedes borrar LEEME.txt y htaccess-raiz.txt después).
+  2. Abre public_html/.htaccess (o créalo) y pega AL PRINCIPIO el contenido de htaccess-raiz.txt.
+     Si ya tenías reglas ahí (WordPress, etc.), déjalas debajo y no las borres.
+  3. Abre en el navegador:
+       https://isbastian.com/api/install.php?k=f2a2bbb2aaf05b049f31
+     Debe mostrar todo con ✔ (crea las tablas y la cuenta del panel).
+  4. BORRA projects/portafolio/api/install.php del servidor.
+  5. Entra a https://isbastian.com/panel
+       usuario: bastian
+       clave:   la que me enviaste (el panel la guarda como hash, no en texto plano)
+     Cámbiala luego en la pestaña "Cuenta", porque la compartiste por chat.
+  6. Revisa que isbastian.com/BBazz y url.isbastian.com sigan abriendo igual.
+
+Si no puedes entrar (por ejemplo, la coma final no era parte de la clave)
+  - En phpMyAdmin ejecuta:  DELETE FROM settings;
+  - Vuelve a abrir api/install.php?k=f2a2bbb2aaf05b049f31 (si ya lo borraste, súbelo de nuevo) y prueba con la otra variante.
+  - Para cambiar la clave inicial antes de instalar, genera un hash nuevo y reemplaza 'admin_hash' en api/config.php.
+
+Notas
+  - api/config.php contiene la clave de la base de datos: no lo compartas ni lo subas a GitHub.
+    (Opcional: moverlo a /home/TU_USUARIO/isla_config.php, fuera de public_html; se detecta solo.)
+  - Música: sube mp3/ogg/wav/m4a desde el panel. Si falla, sube el límite upload_max_filesize de PHP en cPanel.
+  - Privacidad: no se guardan IPs, solo un código irreversible para limitar abusos; cada navegador recibe un código aleatorio para contar visitantes.
+  - Requisitos: PHP 7.4 o superior con pdo_mysql, mbstring y fileinfo (lo normal en cPanel).

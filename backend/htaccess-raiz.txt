@@ -1,0 +1,20 @@
+# ---- Isla BNIS: isbastian.com sirve public_html/projects/portafolio sin cambiar la URL ----
+# Pega esto AL PRINCIPIO del .htaccess de public_html (si ya existe uno, no lo reemplaces).
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# La portada
+RewriteRule ^$ /projects/portafolio/ [L]
+
+# /panel -> /panel/ (carpetas del portafolio sin barra final)
+RewriteCond %{REQUEST_URI} !^/(projects|\.well-known|cgi-bin)/
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{DOCUMENT_ROOT}/projects/portafolio%{REQUEST_URI} -d
+RewriteRule ^(.+[^/])$ /$1/ [R=301,L]
+
+# Todo lo que NO exista en public_html se busca en projects/portafolio (api, panel, uploads...)
+RewriteCond %{REQUEST_URI} !^/(projects|\.well-known|cgi-bin)/
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ /projects/portafolio/$1 [L]
+</IfModule>

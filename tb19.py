@@ -1,0 +1,25 @@
+import pathlib
+from playwright.sync_api import sync_playwright
+d = pathlib.Path('.').resolve()
+three = (d / 'lib/package/build/three.min.js').read_text()
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
+    pg = b.new_context(viewport={'width':800,'height':480}).new_page(); pg.on('pageerror', lambda e: print('ERR', e))
+    pg.route('**/three.min.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body=three))
+    pg.goto('file://'+str(d/'test-dbg.html')); pg.wait_for_timeout(4000); ev=pg.evaluate
+    ev("document.getElementById('help')&&(document.getElementById('help').style.display='none')")
+    ev("['bbazz','url','edps','boveda'].forEach(k=>__d.PROG.visited[k]=true); __d.PROG.unl.bike=true; __d.refreshLock()")
+    ev("__d.warpTo('boveda', true)"); pg.wait_for_timeout(2500)
+    ev("(()=>{const p=__d.player;p.x=40;p.z=2;p.y=0;p.yaw=Math.PI/2;__d.cam.yaw=p.yaw+Math.PI;__d.cam.pitch=.25;__d.cam.zoom=1.4;})()"); pg.wait_for_timeout(1200)
+    pg.screenshot(path='tg-far.png')
+    ev("(()=>{const p=__d.player;p.x=52.4;p.z=2;})()"); pg.wait_for_timeout(900); pg.screenshot(path='tg-near.png')
+    print('prompt', ev("document.getElementById('prompt')&&document.getElementById('prompt').innerText"))
+    pg.keyboard.press('e'); pg.wait_for_timeout(800); pg.screenshot(path='tg-modal.png')
+    print('disc', ev("__d.PROG.disc.chispa"), ev("localStorage.getItem('isla-prog')").count('chispa'))
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(400)
+    ev("__d.warpTo('isla', true)"); pg.wait_for_timeout(1500); pg.screenshot(path='tg-isla.png')
+    pg.reload(); pg.wait_for_timeout(4000)
+    print('after reload visible?', ev("(()=>{__d.player; return __d.PROG.disc.chispa})()"))
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+    ev("(()=>{const p=__d.player;__d.cam.zoom=1.1})()"); pg.wait_for_timeout(1000); pg.screenshot(path='tg-reload.png')
+    b.close()

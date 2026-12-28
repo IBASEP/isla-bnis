@@ -1,0 +1,15 @@
+from tlib2 import session
+def run(pg, ev):
+    ev("window.__d.warpTo('valle',true)"); pg.wait_for_timeout(4000)
+    ev("window.__d.CITY.bonusStart(1)"); pg.wait_for_timeout(4000)
+    ev("(()=>{const B=window.__d.CITY.getB(); B.y=1300; B.x=B.sh.rows[10].g;})()"); pg.wait_for_timeout(700)
+    ev("(()=>{const B=window.__d.CITY.getB(); B.x=B.sh.rows[10].g;B.y=1050})()"); pg.wait_for_timeout(300)
+    pg.screenshot(path='/tmp/s1.png')
+    ev("document.getElementById('bonusExit').click()"); pg.wait_for_timeout(3500)
+    ev("window.__d.CITY.bonusStart(2)"); pg.wait_for_timeout(4000)
+    ev("(()=>{const B=window.__d.CITY.getB(); B.y=1050; B.x=B.sh.rows[8].g;})()"); pg.wait_for_timeout(300)
+    pg.screenshot(path='/tmp/s2.png')
+    ev("document.getElementById('bonusExit').click()"); pg.wait_for_timeout(3500)
+    ev("window.__d.CITY.bonusStart(3)"); pg.wait_for_timeout(8000)
+    pg.screenshot(path='/tmp/s3.png')
+session(run, 900, 600, False, 3000)

@@ -1,0 +1,1 @@
+cd /home/claude/isla && python3 assemble.py >/dev/null && python3 mkdbg.py >/dev/null && node --check chk.js && sed -i '1i <meta charset="utf-8">' test-dbg.html && cp test-dbg.html ta_site/test-dbg.html && echo REBUILT

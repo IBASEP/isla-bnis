@@ -1,0 +1,628 @@
+<title>BNIS FM</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+/* Concepto: una radio de onda corta. Cada proyecto es una emisora y el dial reemplaza al menú.
+   Entre emisoras hay estática; al sintonizar, el contenido se aclara y suena. */
+:root{
+  --ink:#07090c; --ink-2:#0d1117; --line:#1f2733; --line-2:#2b3646;
+  --text:#e6e9ee; --soft:#c8d0db; --muted:#9aa5b4; --st:#ff3b57;
+  --display:'Syne',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --body:'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--ink); color:var(--text); font:400 16px/1.6 var(--body);
+  padding-block:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  min-height:100dvh; overflow-x:hidden;
+}
+body.nogl, body.quick{
+  background:radial-gradient(900px 600px at 80% 20%,color-mix(in srgb,var(--st) 16%,#07090c),#07090c 70%) fixed, var(--ink);
+}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+a{color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto}
+
+/* Cabecera */
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-block:20px 8px}
+.brand{margin:0;font:800 22px/1 var(--display);letter-spacing:.04em}
+.brand small{display:block;margin-top:7px;font:400 11px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.btn{
+  min-height:44px;padding:0 16px;border:1px solid var(--line-2);background:rgba(13,17,23,.78);
+  color:var(--text);font:500 13px var(--mono);border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+}
+.btn:hover{border-color:#51617a}
+.btn[aria-pressed="true"]{border-color:var(--st);color:var(--st)}
+.btn::before{content:"";width:8px;height:8px;border-radius:50%;border:1px solid currentColor}
+.btn[aria-pressed="true"]::before{background:currentColor}
+
+/* Escenario */
+.stage{--cl:1;display:grid;gap:18px;padding-block:14px 230px}
+.readout{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 18px}
+.freq{
+  font:500 clamp(64px,13vw,150px)/.9 var(--mono);letter-spacing:-.05em;color:var(--st);
+  font-variant-numeric:tabular-nums;text-shadow:0 0 .32em color-mix(in srgb,var(--st) 55%,transparent);
+}
+.unit{font:500 14px var(--mono);letter-spacing:.14em;color:var(--muted)}
+.meter{display:inline-flex;gap:3px;align-items:flex-end;height:20px;margin-left:4px}
+.meter i{display:block;width:5px;background:#243040}
+.meter i:nth-child(1){height:6px}.meter i:nth-child(2){height:10px}.meter i:nth-child(3){height:13px}
+.meter i:nth-child(4){height:17px}.meter i:nth-child(5){height:20px}
+.meter i.on{background:var(--st)}
+.hint{margin:0;max-width:56ch;font:400 13px/1.55 var(--mono);color:var(--muted)}
+
+.panelwrap{position:relative;width:min(100%,720px)}
+.panel{
+  container-type:inline-size;width:100%;padding:clamp(18px,3vw,32px);
+  border:1px solid color-mix(in srgb,var(--st) 32%,var(--line));border-radius:14px;background:rgba(7,9,12,.8);
+  opacity:calc(.1 + .9 * var(--cl));
+  filter:blur(calc((1 - var(--cl)) * 8px));
+  text-shadow:calc((1 - var(--cl)) * 5px) 0 rgba(255,40,80,.55),calc((1 - var(--cl)) * -5px) 0 rgba(40,200,255,.55);
+}
+.lost{
+  position:absolute;inset:0;display:grid;place-content:start center;padding-top:clamp(48px,14vh,140px);gap:10px;text-align:center;pointer-events:none;opacity:0;
+  font:500 clamp(13px,2.2vw,18px)/1.3 var(--mono);letter-spacing:.22em;color:#fff;text-shadow:0 0 14px var(--st);padding:12px;
+}
+.lost b{font:800 clamp(28px,6vw,54px)/1 var(--display);letter-spacing:.02em}
+
+.st{display:none}
+.st.on{display:block}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0}
+.mf{font:500 13px var(--mono);letter-spacing:.12em;color:var(--st)}
+.tag{font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:6px 10px;border:1px solid currentColor;border-radius:999px;color:var(--st)}
+h2{margin:14px 0 12px;font:800 clamp(28px,5vw,46px)/1.06 var(--display);letter-spacing:-.01em;text-wrap:balance}
+.lede{margin:0 0 22px;max-width:60ch;font-size:18px;color:var(--soft);text-wrap:pretty}
+dl{display:grid;gap:2px;margin:0 0 20px}
+dt{font:500 11px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--st)}
+dd{margin:0 0 14px;color:#d5dbe4;min-width:0}
+@container (min-width:560px){
+  dl{grid-template-columns:128px minmax(0,1fr);gap:0 24px}
+  dt{padding-top:4px}
+  dd{margin-bottom:16px}
+}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.chips li{font:400 12px var(--mono);padding:4px 9px;border:1px solid var(--line-2);border-radius:6px;color:#cfd7e2}
+.tbd{display:inline-block;font:400 12px/1.5 var(--mono);color:#c5ccd8;border:1px dashed #51617a;border-radius:6px;padding:3px 8px;margin:0 6px 6px 0}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.go{
+  display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:var(--st);color:#07090c;
+  font:600 14px var(--body);text-decoration:none;text-shadow:none;
+}
+.go:hover{filter:brightness(1.12)}
+.go.ghost{background:none;color:var(--text);border:1px solid var(--line-2)}
+.go.ghost:hover{border-color:var(--st)}
+
+/* Calculadora de claves */
+.calc{display:grid;gap:14px;margin:0 0 6px}
+.calc label{display:grid;gap:6px;font:500 12px var(--mono);letter-spacing:.08em;color:var(--muted)}
+.calc select,.calc input[type=range]{width:100%;min-height:44px;font:400 14px var(--body)}
+.calc select{background:var(--ink-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:0 10px}
+.calc input[type=range]{accent-color:var(--st);padding:0;margin:0}
+.calc output.res{display:block;font:800 clamp(24px,4.5vw,38px)/1.1 var(--display);color:var(--st);text-wrap:balance}
+.calc .sub{margin:0;font:400 13px/1.55 var(--mono);color:var(--muted)}
+.calc .sub sup{font-size:.75em}
+
+/* Sintonizador */
+.tuner{
+  position:fixed;left:0;right:0;bottom:0;z-index:5;
+  padding-top:22px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  background:linear-gradient(to top,rgba(7,9,12,.97) 72%,rgba(7,9,12,0));
+}
+.tuner-in{max-width:1180px;margin:0 auto;display:grid;gap:10px}
+.stations{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.stn{
+  min-width:0;min-height:44px;display:grid;justify-items:center;align-content:center;gap:2px;padding:6px 2px;
+  border:1px solid #243040;background:rgba(13,17,23,.85);color:var(--muted);border-radius:8px;cursor:pointer;line-height:1.1;
+}
+.stn b{font:500 13px var(--mono)}
+.stn span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 10px var(--mono)}
+.stn:hover{border-color:#51617a}
+.stn[aria-current="true"]{border-color:var(--st);color:var(--text)}
+.dial{position:relative;height:64px;border:1px solid #243040;border-radius:10px;background:linear-gradient(#0b1016,#090d12);overflow:hidden}
+.dial:focus-within{outline:2px solid #fff;outline-offset:3px}
+.scale{position:absolute;inset:0 22px;pointer-events:none}
+.ticks{
+  position:absolute;left:0;right:0;top:8px;height:18px;
+  background:
+    linear-gradient(to right,#51617a 1px,transparent 1px) calc(100% / 42) 0 / calc(100% / 21) 18px repeat-x,
+    linear-gradient(to right,#2a3646 1px,transparent 1px) 0 0 / calc(100% / 42) 8px repeat-x;
+}
+.mk{position:absolute;top:32px;transform:translateX(-50%);font:500 10px var(--mono);color:var(--muted)}
+.mk::before{content:"";position:absolute;left:50%;top:-8px;width:3px;height:6px;margin-left:-1px;background:var(--c);border-radius:1px}
+#dial{
+  position:absolute;inset:0;width:100%;height:100%;margin:0;background:transparent;cursor:ew-resize;touch-action:pan-y;
+  -webkit-appearance:none;appearance:none;
+}
+#dial::-webkit-slider-runnable-track{height:64px;background:transparent}
+#dial::-moz-range-track{height:64px;background:transparent}
+#dial::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:44px;height:64px;border:0;border-radius:0;
+  background:linear-gradient(to right,transparent 21px,#fff 21px 23px,transparent 23px);
+  filter:drop-shadow(0 0 6px var(--st));
+}
+#dial::-moz-range-thumb{
+  width:44px;height:64px;border:0;border-radius:0;
+  background:linear-gradient(to right,transparent 21px,#fff 21px 23px,transparent 23px);
+}
+.dial-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:400 11px/1.4 var(--mono);color:var(--muted)}
+
+/* Vista rápida: todo el contenido en una columna, sin efectos */
+body.quick #gl,body.quick .tuner,body.quick .readout,body.quick .lost{display:none}
+body.quick .st{display:block}
+body.quick .stage{padding-block:24px 80px}
+body.quick .panelwrap{width:min(100%,760px)}
+body.quick .panel{opacity:1;filter:none;text-shadow:none;background:none;border:0;padding:0}
+body.quick .st + .st{margin-top:56px;padding-top:40px;border-top:1px solid var(--line)}
+body.quick h2{font-size:clamp(26px,4vw,38px)}
+body.nogl #gl{display:none}
+
+@media (prefers-reduced-motion:reduce){
+  *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+</style>
+
+<noscript><style>.st{display:block!important}.st + .st{margin-top:48px}.tuner,.readout,#gl{display:none!important}.panel{opacity:1!important;filter:none!important}</style></noscript>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<div class="wrap">
+  <header class="top">
+    <h1 class="brand">BNIS FM<small>Bastián Ibaceta · portafolio de desarrollo</small></h1>
+    <div class="tools">
+      <button class="btn" id="sndBtn" type="button" aria-pressed="false">Sonido</button>
+      <button class="btn" id="quickBtn" type="button" aria-pressed="false">Vista rápida</button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <div class="readout">
+      <span class="freq" id="freq">88.1</span>
+      <span class="unit">MHz</span>
+      <span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    </div>
+    <p class="hint">Cada proyecto es una emisora. Arrastra el dial, usa las flechas del teclado o toca una frecuencia. Si prefieres leer todo de corrido, activa la vista rápida.</p>
+
+    <div class="panelwrap">
+      <div class="panel" id="panel">
+
+        <article class="st on" data-i="0" style="--st:#ff3b57">
+          <p class="meta"><span class="mf">88.1 MHz</span><span class="tag">En vivo</span></p>
+          <h2>BBazz Musick</h2>
+          <p class="lede">Mi sitio de música. Un artista necesita que lo escuchen, que lo contraten y que le escriban sin que la página se llene de spam.</p>
+          <dl>
+            <dt>Problema</dt>
+            <dd>Reunir en una sola página la música, los mensajes del público y las solicitudes de contratación.</dd>
+            <dt>Solución</dt>
+            <dd>Reproductor integrado, muro de mensajes con moderación previa, formulario de contratación con campo anti-spam, botones para compartir y metadatos Open Graph para que el enlace se vea bien en redes.</dd>
+            <dt>Stack</dt>
+            <dd><span class="tbd">por completar</span></dd>
+            <dt>Resultado</dt>
+            <dd><span class="tbd">por completar: mensajes y solicitudes recibidas</span></dd>
+          </dl>
+          <div class="actions"><a class="go" href="https://isbastian.com/BBazz" target="_blank" rel="noopener">Abrir BBazz Musick</a></div>
+        </article>
+
+        <article class="st" data-i="1" style="--st:#2fd6ff">
+          <p class="meta"><span class="mf">92.7 MHz</span><span class="tag">En vivo</span></p>
+          <h2>url.isbastian.com</h2>
+          <p class="lede">Un acortador de enlaces que cabe en una pantalla y se prueba en diez segundos.</p>
+          <dl>
+            <dt>Problema</dt>
+            <dd>Los enlaces largos son incómodos de compartir y difíciles de recordar.</dd>
+            <dt>Solución</dt>
+            <dd>Pegas la URL, eliges un código propio de 3 a 20 caracteres (letras, números y guiones) y obtienes un enlace corto. La misma página genera códigos QR descargables de cualquier texto o enlace.</dd>
+            <dt>Stack</dt>
+            <dd><span class="tbd">por completar</span></dd>
+            <dt>Resultado</dt>
+            <dd><span class="tbd">por completar: enlaces creados y clics</span></dd>
+          </dl>
+          <div class="actions"><a class="go" href="https://url.isbastian.com" target="_blank" rel="noopener">Probar el acortador</a></div>
+        </article>
+
+        <article class="st" data-i="2" style="--st:#ffb02e">
+          <p class="meta"><span class="mf">98.3 MHz</span><span class="tag">Caso de estudio</span></p>
+          <h2>Sistema de gestión de EDPs</h2>
+          <p class="lede">Un sistema para controlar estados de pago de obras. Se muestra como caso de estudio, sin datos de clientes.</p>
+          <dl>
+            <dt>Problema</dt>
+            <dd>Seguir en un solo lugar los estados de pago (EDP), facturas, HDR, obras y constructoras, con permisos distintos según quién trabaja.</dd>
+            <dt>Solución</dt>
+            <dd>API en FastAPI con autenticación JWT y roles, interfaz en React y base de datos PostgreSQL. La versión nueva se reescribe en Laravel y ya tiene el esqueleto y cerca de 20 migraciones.</dd>
+            <dt>Stack</dt>
+            <dd><ul class="chips"><li>FastAPI</li><li>React</li><li>PostgreSQL</li><li>JWT</li><li>Laravel (en reescritura)</li></ul></dd>
+            <dt>Resultado</dt>
+            <dd><span class="tbd">por completar: proceso que reemplaza y tiempo ahorrado</span></dd>
+          </dl>
+          <div class="actions"><span class="tbd">por completar: capturas y diagrama de arquitectura</span></div>
+        </article>
+
+        <article class="st" data-i="3" style="--st:#a6f04d">
+          <p class="meta"><span class="mf">103.5 MHz</span><span class="tag">Demo en esta página</span></p>
+          <h2>¿Cuánto tarda en romperse una clave?</h2>
+          <p class="lede">Nació de un adivinador de contraseñas por fuerza bruta que escribí para aprender. Aquí es una calculadora: no pide tu clave y no envía nada.</p>
+          <div class="calc">
+            <label for="cLen"><span>Largo: <span id="cLenV">10</span> caracteres</span>
+              <input id="cLen" type="range" min="4" max="24" step="1" value="10"></label>
+            <label for="cSet"><span>Símbolos posibles</span>
+              <select id="cSet">
+                <option value="26">26 · solo minúsculas</option>
+                <option value="36">36 · minúsculas y dígitos</option>
+                <option value="52">52 · mayúsculas y minúsculas</option>
+                <option value="62" selected>62 · letras y dígitos</option>
+                <option value="94">94 · letras, dígitos y símbolos</option>
+              </select></label>
+            <label for="cRate"><span>Velocidad del atacante</span>
+              <select id="cRate">
+                <option value="100">100 intentos/s · formulario web con límite</option>
+                <option value="1000000">1 millón/s · servicio sin límite</option>
+                <option value="10000000000" selected>10 mil millones/s · hashes robados y tarjeta gráfica potente</option>
+              </select></label>
+            <div>
+              <div style="font:500 11px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--st);margin-bottom:4px">Tiempo medio para dar con la clave</div>
+              <output class="res" id="cOut" for="cLen cSet cRate"></output>
+            </div>
+            <p class="sub" id="cSub"></p>
+            <p class="sub">Las velocidades son órdenes de magnitud de referencia, no mediciones.</p>
+          </div>
+        </article>
+
+        <article class="st" data-i="4" style="--st:#b69cff">
+          <p class="meta"><span class="mf">107.9 MHz</span><span class="tag">En el aire</span></p>
+          <h2>Bastián Ibaceta</h2>
+          <p class="lede">Desarrollador full stack en Villa Alemana, V Región. Instructor en AIEP, sede San Felipe. Fuera del código hago música como BBazz.</p>
+          <dl>
+            <dt>Qué hago</dt>
+            <dd>Sistemas web de punta a punta: base de datos, API e interfaz.</dd>
+            <dt>Con qué</dt>
+            <dd><ul class="chips"><li>PHP</li><li>JavaScript</li><li>React</li><li>Python</li><li>PostgreSQL</li><li>MySQL</li><li>Git</li><li>Docker</li><li>Linux</li></ul></dd>
+            <dt>Aprendiendo</dt>
+            <dd>Node.js y MongoDB. Cursos con certificado en Angular y Spring Boot.</dd>
+            <dt>Contacto</dt>
+            <dd>
+              <div class="actions" style="margin-bottom:10px"><a class="go" href="https://github.com/isbastian" target="_blank" rel="noopener">GitHub: isbastian</a></div>
+              <span class="tbd">por completar: correo</span><span class="tbd">por completar: LinkedIn</span><span class="tbd">por completar: CV en PDF</span>
+            </dd>
+          </dl>
+        </article>
+
+      </div>
+      <div class="lost" id="lost" aria-hidden="true">SEÑAL DÉBIL<b id="lostName"></b></div>
+    </div>
+  </main>
+</div>
+
+<div class="tuner" id="tuner">
+  <div class="tuner-in">
+    <div class="stations" id="stations" role="group" aria-label="Emisoras"></div>
+    <div class="dial">
+      <div class="scale" id="scale" aria-hidden="true"><div class="ticks"></div></div>
+      <input id="dial" type="range" min="875" max="1085" step="1" value="881" aria-label="Sintonizador de frecuencia">
+    </div>
+    <div class="dial-meta"><span>Arrastra la aguja o usa ← →</span><span>87.5 a 108.5 MHz</span></div>
+  </div>
+</div>
+<div class="sr" id="live" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- Datos de las emisoras ---------- */
+const S = [
+  {id:'bbazz', f:88.1,  hex:'#ff3b57', col:[1.00,.23,.34], name:'BBazz Musick',            short:'BBazz',     notes:[110,164.81,261.63,329.63]},
+  {id:'url',   f:92.7,  hex:'#2fd6ff', col:[.18,.84,1.00], name:'url.isbastian.com',       short:'Acortador', notes:[146.83,220,293.66,440]},
+  {id:'edp',   f:98.3,  hex:'#ffb02e', col:[1.00,.69,.18], name:'Sistema de EDPs',         short:'EDPs',      notes:[130.81,196,329.63,493.88]},
+  {id:'clave', f:103.5, hex:'#a6f04d', col:[.65,.94,.30],  name:'Calculadora de claves',   short:'Claves',    notes:[123.47,185,246.94,369.99]},
+  {id:'yo',    f:107.9, hex:'#b69cff', col:[.71,.61,1.00], name:'Sobre mí y contacto',     short:'Sobre mí',  notes:[98,146.83,246.94,293.66]}
+];
+const MIN = 875, MAX = 1085;
+const $ = (s, r = document) => r.querySelector(s);
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const root = document.documentElement;
+const stage = $('#stage'), panel = $('#panel'), dial = $('#dial');
+const freqEl = $('#freq'), lostEl = $('#lost'), lostName = $('#lostName'), live = $('#live');
+const meter = [...document.querySelectorAll('.meter i')];
+const arts = [...document.querySelectorAll('.st')];
+const sndBtn = $('#sndBtn'), quickBtn = $('#quickBtn');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Chips y marcas del dial ---------- */
+S.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'stn';
+  b.innerHTML = '<b>' + s.f.toFixed(1) + '</b><span>' + s.short + '</span>';
+  b.addEventListener('click', () => { touched = true; tuneTo(i); });
+  $('#stations').appendChild(b); s.chip = b;
+  const m = document.createElement('span');
+  m.className = 'mk'; m.textContent = s.f.toFixed(1);
+  m.style.left = ((s.f * 10 - MIN) / (MAX - MIN) * 100) + '%';
+  m.style.setProperty('--c', s.hex);
+  $('#scale').appendChild(m);
+});
+
+/* ---------- Estado ---------- */
+let cur = 881, target = 881, cl = 1, clT = 1, best = 0, seedF = 0, shown = -1, settled = -1;
+let lastTxt = '', lastCl = -1, lastLost = -1, lastInert = null, touched = false, quick = false;
+let col = S[0].col.slice();
+const ptr = {x:.5, y:.5, tx:.5, ty:.5};
+
+const hash0 = S.findIndex(s => s.id === location.hash.slice(1));
+if (hash0 >= 0) { cur = target = S[hash0].f * 10; }
+dial.value = Math.round(cur);
+
+function nearest(v10) {
+  const v = v10 / 10; let bi = 0, bd = 99;
+  S.forEach((s, i) => { const d = Math.abs(v - s.f); if (d < bd) { bd = d; bi = i; } });
+  return {i: bi, d: bd};
+}
+function tuneTo(i) { target = S[i].f * 10; kick(); }
+
+dial.addEventListener('input', () => { touched = true; cur = target = +dial.value; kick(); });
+dial.addEventListener('change', () => {
+  const n = nearest(+dial.value);
+  if (n.d <= .6) target = S[n.i].f * 10;
+  kick();
+});
+addEventListener('hashchange', () => {
+  const i = S.findIndex(s => s.id === location.hash.slice(1));
+  if (i >= 0 && i !== settled) { tuneTo(i); }
+});
+addEventListener('pointermove', e => { ptr.tx = e.clientX / innerWidth; ptr.ty = 1 - e.clientY / innerHeight; }, {passive:true});
+
+/* ---------- Sonido (Web Audio, generado en vivo) ---------- */
+const audio = {ctx:null, on:false, master:null, nGain:null, bp:null, pads:[]};
+function initAudio() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) throw new Error('sin audio');
+  const ctx = new AC();
+  const master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+  const len = ctx.sampleRate * 2, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const noise = ctx.createBufferSource(); noise.buffer = buf; noise.loop = true;
+  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2000; bp.Q.value = .6;
+  const nGain = ctx.createGain(); nGain.gain.value = 0;
+  noise.connect(bp); bp.connect(nGain); nGain.connect(master); noise.start();
+  S.forEach(s => {
+    const g = ctx.createGain(); g.gain.value = 0; g.connect(master);
+    s.notes.forEach((hz, k) => {
+      const o = ctx.createOscillator(); o.type = k % 2 ? 'triangle' : 'sine';
+      o.frequency.value = hz; o.detune.value = (k - 1.5) * 5; o.connect(g); o.start();
+    });
+    audio.pads.push(g);
+  });
+  Object.assign(audio, {ctx, master, nGain, bp});
+}
+async function toggleSound() {
+  try {
+    if (!audio.on) {
+      if (!audio.ctx) initAudio();
+      await audio.ctx.resume();
+      audio.master.gain.setTargetAtTime(.55, audio.ctx.currentTime, .2);
+      audio.on = true; mix();
+    } else {
+      audio.master.gain.setTargetAtTime(0, audio.ctx.currentTime, .1);
+      audio.on = false;
+      setTimeout(() => { if (!audio.on) audio.ctx.suspend(); }, 400);
+    }
+  } catch (e) { sndBtn.disabled = true; sndBtn.title = 'Este navegador no permite audio'; }
+  sndBtn.setAttribute('aria-pressed', String(audio.on));
+}
+function mix() {
+  if (!audio.on) return;
+  const t = audio.ctx.currentTime;
+  audio.nGain.gain.setTargetAtTime(.16 * Math.pow(1 - cl, 1.3) + .004, t, .06);
+  audio.bp.frequency.setTargetAtTime(700 + (1 - cl) * 3200, t, .08);
+  audio.pads.forEach((g, i) => g.gain.setTargetAtTime(i === best ? .07 * cl * cl : 0, t, .12));
+}
+sndBtn.addEventListener('click', toggleSound);
+document.addEventListener('visibilitychange', () => {
+  if (audio.ctx && audio.on) { document.hidden ? audio.ctx.suspend() : audio.ctx.resume(); }
+});
+
+/* ---------- WebGL2: campo de señal ---------- */
+const cv = $('#gl'); let gl = null, U = {};
+const VS = '#version 300 es\nvoid main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Position=vec4(p*2.-1.,0.,1.);}';
+const FS = `#version 300 es
+precision highp float;
+out vec4 o;
+uniform vec2 uRes;
+uniform float uTime, uCl, uF, uSeed;
+uniform vec3 uCol;
+uniform vec2 uPtr;
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+17.;a*=.5;}return s;}
+void main(){
+  vec2 uv=(gl_FragCoord.xy-.5*uRes)/min(uRes.x,uRes.y);
+  float t=uTime;
+  float lost=1.-uCl;
+  float band=floor(uv.y*34.);
+  uv.x+=(h21(vec2(band,floor(t*9.)))-.5)*.5*lost*lost;
+  vec2 c=vec2(.42,.05)+(uPtr-.5)*vec2(.12,.08);
+  vec2 p=uv-c;
+  float r=length(p);
+  float w=fbm(p*2.2+vec2(uSeed*3.1-t*.08,uF*30.));
+  float wave=sin(r*(15.+uSeed*5.)-t*(.7+.25*uSeed)+(w-.5)*(1.+9.*lost));
+  float ring=smoothstep(.88,1.,wave);
+  float glow=pow(.5+.5*wave,5.)*.35;
+  float fade=exp(-r*.95);
+  float osc=sin(uv.x*(4.+uSeed)+t*1.4)*.07*uCl+(vn(vec2(uv.x*45.,floor(t*24.)))-.5)*.4*lost;
+  float dy=abs(uv.y+.58-osc);
+  float line=(1.-smoothstep(0.,.009,dy))+exp(-dy*40.)*.25;
+  vec3 col=uCol*((ring*.9+glow)*fade+line*.8);
+  float g=h21(gl_FragCoord.xy+fract(t)*vec2(91.,57.));
+  col+=vec3(g)*(.5*lost*lost+.025);
+  col*=.92+.08*sin(gl_FragCoord.y*1.3);
+  col*=1.-.2*dot(uv,uv);
+  col=1.-exp(-col*1.5);
+  o=vec4(vec3(.027,.035,.047)+col*.9,1.);
+}`;
+function sh(type, src) {
+  const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  return s;
+}
+function initGL() {
+  gl = cv.getContext('webgl2', {antialias:false, alpha:false, powerPreference:'low-power'});
+  if (!gl) return false;
+  try {
+    const p = gl.createProgram();
+    gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    gl.useProgram(p);
+    ['uRes','uTime','uCl','uF','uSeed','uCol','uPtr'].forEach(n => U[n] = gl.getUniformLocation(p, n));
+    cv.addEventListener('webglcontextlost', e => { e.preventDefault(); document.body.classList.add('nogl'); gl = null; });
+    return true;
+  } catch (e) { console.error(e); return false; }
+}
+function resize() {
+  if (!gl) return;
+  const dpr = Math.min(devicePixelRatio || 1, 1.5);
+  const w = Math.max(2, Math.round(innerWidth * dpr * .7)), h = Math.max(2, Math.round(innerHeight * dpr * .7));
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
+}
+function draw(tms) {
+  gl.uniform2f(U.uRes, cv.width, cv.height);
+  gl.uniform1f(U.uTime, reduce ? 4 : tms / 1000);
+  gl.uniform1f(U.uCl, cl);
+  gl.uniform1f(U.uF, (cur - MIN) / (MAX - MIN));
+  gl.uniform1f(U.uSeed, seedF);
+  gl.uniform3f(U.uCol, col[0], col[1], col[2]);
+  gl.uniform2f(U.uPtr, ptr.x, ptr.y);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+const glOK = initGL();
+if (!glOK) document.body.classList.add('nogl');
+addEventListener('resize', () => { resize(); kick(); });
+
+/* ---------- Bucle ---------- */
+const GLYPHS = '#%&@*+=/?<>';
+let scrAt = 0;
+function scramble(txt, amt) {
+  let out = '';
+  for (const ch of txt) out += (ch === ' ' || Math.random() > amt) ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+  return out;
+}
+let raf = 0;
+function kick() { if (!raf && !quick) raf = requestAnimationFrame(frame); }
+function frame(t) {
+  raf = 0;
+  let moving = false;
+  if (cur !== target) {
+    if (reduce) cur = target; else { cur += (target - cur) * .14; if (Math.abs(target - cur) < .05) cur = target; }
+    moving = true;
+  }
+  const n = nearest(cur); best = n.i;
+  clT = Math.exp(-Math.pow(n.d / .28, 2));
+  cl += (clT - cl) * (reduce ? 1 : .25);
+  if (Math.abs(clT - cl) < .002) cl = clT; else moving = true;
+  if (reduce) { col = S[best].col.slice(); seedF = best; }
+  else {
+    for (let k = 0; k < 3; k++) col[k] += (S[best].col[k] - col[k]) * .12;
+    seedF += (best - seedF) * .08;
+    if (Math.abs(best - seedF) > .01) moving = true;
+    ptr.x += (ptr.tx - ptr.x) * .05; ptr.y += (ptr.ty - ptr.y) * .05;
+  }
+  paint(t);
+  if (gl) draw(t);
+  if (!quick && (!reduce || moving)) raf = requestAnimationFrame(frame);
+}
+function paint(t) {
+  const txt = (cur / 10).toFixed(1);
+  if (txt !== lastTxt) {
+    freqEl.textContent = txt; lastTxt = txt;
+    dial.setAttribute('aria-valuetext', txt + ' megahercios' + (clT > .5 ? ', ' + S[best].name : ', sin señal'));
+  }
+  if (Math.round(cur) !== +dial.value) dial.value = Math.round(cur);
+  const q = Math.round(cl * 100) / 100;
+  if (q !== lastCl) {
+    lastCl = q;
+    stage.style.setProperty('--cl', q);
+    meter.forEach((m, i) => m.classList.toggle('on', cl > (i + .5) / 5.5));
+    const lo = clamp((.62 - cl) * 2.2, 0, 1).toFixed(2);
+    if (lo !== lastLost) { lastLost = lo; lostEl.style.opacity = lo; }
+    const inert = !quick && cl < .45;
+    if (inert !== lastInert) { lastInert = inert; panel.inert = inert; }
+    mix();
+  }
+  if (lastLost > 0 && t - scrAt > 90) { scrAt = t; lostName.textContent = scramble(S[best].name, 1 - cl); }
+  if (best !== shown) {
+    shown = best;
+    arts.forEach((a, k) => a.classList.toggle('on', k === best));
+    root.style.setProperty('--st', S[best].hex);
+    S.forEach((s, k) => s.chip.setAttribute('aria-current', String(k === best)));
+    mix();
+  }
+  if (cur === target && cl > .9 && settled !== best) {
+    settled = best;
+    live.textContent = 'Sintonizado en ' + S[best].f.toFixed(1) + ' megahercios: ' + S[best].name;
+    if (touched) { try { if (location.hash !== '#' + S[best].id) location.replace('#' + S[best].id); } catch (e) {} }
+  }
+}
+
+/* ---------- Vista rápida ---------- */
+function setQuick(on, save) {
+  quick = on;
+  document.body.classList.toggle('quick', on);
+  quickBtn.setAttribute('aria-pressed', String(on));
+  panel.inert = false; lastInert = null;
+  if (on) {
+    if (audio.on) toggleSound();
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    root.style.setProperty('--st', S[best].hex);
+  } else { resize(); kick(); }
+  if (save) { try { localStorage.setItem('bnis-quick', on ? '1' : '0'); } catch (e) {} }
+}
+quickBtn.addEventListener('click', () => setQuick(!quick, true));
+
+/* ---------- Calculadora de claves ---------- */
+const cLen = $('#cLen'), cLenV = $('#cLenV'), cSet = $('#cSet'), cRate = $('#cRate'), cOut = $('#cOut'), cSub = $('#cSub');
+function human(sec) {
+  const m = 60, h = 3600, d = 86400, y = 31557600;
+  const n = (x, a, b) => { const r = Math.round(x); return r.toLocaleString('es-CL') + ' ' + (r === 1 ? a : b); };
+  if (sec < 1) return 'menos de un segundo';
+  if (sec < m) return n(sec, 'segundo', 'segundos');
+  if (sec < h) return n(sec / m, 'minuto', 'minutos');
+  if (sec < d) return n(sec / h, 'hora', 'horas');
+  if (sec < y) return n(sec / d, 'día', 'días');
+  const yrs = sec / y;
+  if (yrs > 13.8e9) return 'más que la edad del universo';
+  if (yrs < 1e6) return n(yrs, 'año', 'años');
+  if (yrs < 1e9) return n(yrs / 1e6, 'millón de años', 'millones de años');
+  return n(yrs / 1e9, 'mil millones de años', 'mil millones de años');
+}
+function expo(x) {
+  const e = Math.floor(Math.log10(x));
+  if (e < 6) return Math.round(x).toLocaleString('es-CL');
+  return (x / Math.pow(10, e)).toFixed(1).replace('.', ',') + ' × 10<sup>' + e + '</sup>';
+}
+function calc() {
+  const L = +cLen.value, N = +cSet.value, R = +cRate.value, combos = Math.pow(N, L);
+  cLenV.textContent = L;
+  cOut.textContent = human(combos / 2 / R);
+  cSub.innerHTML = N + ' símbolos y ' + L + ' caracteres dan ' + expo(combos) + ' combinaciones. Se asume que el atacante acierta tras probar la mitad.';
+}
+[cLen, cSet, cRate].forEach(el => el.addEventListener('input', calc));
+calc();
+
+/* ---------- Arranque ---------- */
+let q0 = reduce;
+try { const v = localStorage.getItem('bnis-quick'); if (v !== null) q0 = v === '1'; } catch (e) {}
+resize();
+if (q0) setQuick(true, false); else kick();
+})();
+</script>

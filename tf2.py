@@ -1,0 +1,16 @@
+from tlib import *
+def run(pg, ev):
+    ev("document.getElementById('help').style.display='none'; __d.cam.zoom=.3; __d.cam.pitch=.12")
+    ev("(()=>{const p=__d.player;p.x=0;p.z=5.5;})()")
+    pg.wait_for_timeout(600)
+    ev("__d.setIdle(10.5)"); pg.wait_for_timeout(1600); ev("__d.setIdle(13)")
+    pg.wait_for_timeout(1200); pg.screenshot(path='i1-read.png')
+    ev("__d.cam.yaw+=1.3"); pg.wait_for_timeout(500); pg.screenshot(path='i1-read2.png')
+    ev("__d.cam.yaw-=0")
+    ev("__d.setIdle(0)"); pg.wait_for_timeout(1500)
+    ev("Object.defineProperty(__d.player,'on',{configurable:true,get:()=>({x:0,z:0,r:3,top:0,mv:null,col:()=>null}),set(){}})")
+    ev("__d.setIdle(10.5)"); pg.wait_for_timeout(1800); ev("__d.setIdle(13)"); pg.wait_for_timeout(2400)
+    print('HI', ev("JSON.stringify([__d.HI.mode,+__d.HI.w.toFixed(2),__d.cupG.visible])"))
+    pg.screenshot(path='i2-coffee.png')
+    ev("__d.HI.rt=4.3"); pg.wait_for_timeout(700); pg.screenshot(path='i2-sip.png')
+session(run, w=900,h=560)

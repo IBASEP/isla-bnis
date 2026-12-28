@@ -1,0 +1,20 @@
+from tlib2 import *
+def run(pg, ev):
+    pg.wait_for_timeout(1500)
+    print(ev("JSON.stringify(__d.CHARS.map(c=>[c.id,!!__d.PROG.unl[c.id]]))"))
+    # hist
+    ev("(()=>{ const D=__d.PROG.disc; ['hist_h0','hist_h1','hist_h2','hist_h3','hist_h4','hist_h5','hist_perfil'].forEach(k=>__d.discMark(k)); })(); 0")
+    print('alien before comp', ev("!!__d.PROG.unl.alien"))
+    ev("__d.openModal('<span class=\"tag\">Competencias</span><h2>x</h2>'); 0"); pg.wait_for_timeout(300)
+    print('alien after comp', ev("!!__d.PROG.unl.alien"))
+    pg.wait_for_timeout(1500); pg.screenshot(path='/tmp/u_alien.png')
+    ev("__d.closeModal(); 0")
+    for k in ['hojas','carrera','acortador','boveda','torre']: ev("__d.discMark('rk_%s'); 0"%k)
+    print('dp before', ev("!!__d.PROG.unl.deadpool")); ev("__d.discMark('rk_musica'); 0"); print('dp after', ev("!!__d.PROG.unl.deadpool"))
+    for k in ['race','music','tower','url']: ev("__d.discMark('mg_%s'); 0"%k)
+    print('cass before', ev("!!__d.PROG.unl.casstiko")); ev("__d.discMark('mg_vault'); 0"); print('cass after', ev("!!__d.PROG.unl.casstiko"))
+    pg.wait_for_timeout(2500); pg.screenshot(path='/tmp/u_cass.png')
+    ev("__d.closeModal(); 0"); pg.wait_for_timeout(500)
+    print(ev("JSON.stringify(Object.keys(__d.PROG.disc).length)"))
+    print(ev("(document.querySelector('#chars')||{}).innerText"))
+session(run, w=900, h=600, wait=2500)

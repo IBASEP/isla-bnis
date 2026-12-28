@@ -1,0 +1,16 @@
+from tlib2 import *
+def run(pg, ev):
+    ev("window.__st=[]; const o=AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start=function(){ if(!this.loop && this.buffer) window.__st.push(Math.round(this.buffer.duration*100)); return o.apply(this,arguments)}; 0")
+    ev("document.getElementById('help').style.display='none'; __d.setChar(0)")
+    ev("['bbazz','url','edps','sobre','boveda'].forEach(k=>__d.PROG.visited[k]=true); __d.PROG.unl.bike=true; __d.setBikeGhost(false)")
+    pg.mouse.click(300,300); pg.wait_for_timeout(2000)
+    ev("window.__st.length=0")
+    pg.keyboard.down('KeyW'); pg.wait_for_timeout(2000); pg.keyboard.up('KeyW')
+    print('pasos en 2s caminando:', ev("window.__st.length"))
+    ev("window.__st.length=0"); pg.wait_for_timeout(1000); print('pasos parado 1s:', ev("window.__st.length"))
+    ev("(()=>{const d=__d; d.bike.x=d.player.x;d.bike.z=d.player.z;d.bike.y=d.player.y;d.bike.world=d.getW();d.mount();})()"); pg.wait_for_timeout(500)
+    ev("window.__st.length=0"); ev("__d.sndRrum()"); pg.wait_for_timeout(300); print('rrum one-shots:', ev("window.__st.length"))
+    pg.screenshot(path='/tmp/tl3a.png')
+    ev("__d.dismount()"); pg.wait_for_timeout(500)
+    ev("__d.setChar(0)"); pg.wait_for_timeout(300); pg.screenshot(path='/tmp/tl3b.png')
+session(run, w=900, h=560, wait=3000)

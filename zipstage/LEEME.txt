@@ -1,0 +1,322 @@
+ISLA BNIS · INSTALACIÓN EN isbastian.com
+=========================================
+
+Contenido
+  projects/portafolio/index.html   El juego (apunta a /api).
+  projects/portafolio/api/         Servicios: ranking, buzón, visitas, música + config.php (claves) e install.php.
+  projects/portafolio/panel/       Panel de administración (isbastian.com/panel).
+  htaccess-raiz.txt                Reglas para que isbastian.com muestre esa carpeta (no se sube como archivo).
+
+Pasos (cPanel)
+  1. Administrador de archivos > public_html > Subir este ZIP > Extraer.
+     Quedan: public_html/projects/portafolio/{index.html, api/, panel/}
+     (puedes borrar LEEME.txt y htaccess-raiz.txt después).
+  2. Abre public_html/.htaccess (o créalo) y pega AL PRINCIPIO el contenido de htaccess-raiz.txt.
+     Si ya tenías reglas ahí (WordPress, etc.), déjalas debajo y no las borres.
+  3. Abre en el navegador:
+       https://isbastian.com/api/install.php?k=f2a2bbb2aaf05b049f31
+     Debe mostrar todo con ✔ (crea las tablas y la cuenta del panel).
+  4. BORRA projects/portafolio/api/install.php del servidor.
+  5. Entra a https://isbastian.com/panel
+       usuario: bastian
+       clave:   la que Claude te entregó en el chat (el panel solo guarda un hash, nunca la clave en texto plano)
+     Cámbiala luego en la pestaña "Cuenta". Si no la tienes, mira "Restablecer la clave del panel" más abajo.
+  6. Revisa que isbastian.com/BBazz y url.isbastian.com sigan abriendo igual.
+
+Si no puedes entrar (por ejemplo, la coma final no era parte de la clave)
+  - En phpMyAdmin ejecuta:  DELETE FROM settings;
+  - Vuelve a abrir api/install.php?k=f2a2bbb2aaf05b049f31 (si ya lo borraste, súbelo de nuevo) y prueba con la otra variante.
+  - Para cambiar la clave inicial antes de instalar, genera un hash nuevo y reemplaza 'admin_hash' en api/config.php.
+
+Notas
+  - api/config.php contiene la clave de la base de datos: no lo compartas ni lo subas a GitHub.
+    (Opcional: moverlo a /home/TU_USUARIO/isla_config.php, fuera de public_html; se detecta solo.)
+  - Música: sube mp3/ogg/wav/m4a desde el panel. Si falla, sube el límite upload_max_filesize de PHP en cPanel.
+  - Privacidad: no se guardan IPs, solo un código irreversible para limitar abusos; cada navegador recibe un código aleatorio para contar visitantes.
+  - Requisitos: PHP 7.4 o superior con pdo_mysql, mbstring y fileinfo (lo normal en cPanel).
+
+Actualización (Ronda A)
+  - Si ya instalaste antes, solo reemplaza projects/portafolio/index.html (no hace falta volver a correr install.php).
+  - Los acentos ahora se ven bien: el index.html trae doctype y charset UTF-8.
+
+Actualización (Ronda B: minimundos, portales y contrarreloj)
+  - Reemplaza projects/portafolio/index.html y también api/_boot.php, api/carrera.php (nuevo) y panel/index.php.
+  - No hace falta volver a correr install.php: la tabla de la carrera se crea sola la primera vez que alguien abre el Motódromo.
+  - En el panel hay una pestaña nueva "Carrera" para ver y eliminar tiempos (por si alguien hace trampa).
+  - Los tiempos se guardan por nombre (se muestra el mejor de cada uno) y se rechazan tiempos imposibles (menos de 20 s).
+
+Ronda C (esta versión): solo reemplaza projects/portafolio/index.html (no hay cambios de servidor)
+  - Mundo "Mi camino": foto y trayectoria profesional (portal cerca de la plaza de la isla). El teléfono del CV no se publica.
+  - Trucos en el Motódromo: tecla V (o botón "Truco") en el aire tras las rampas; 2.000 puntos desbloquean el traje "Motero full parche".
+
+Ronda D (esta versión): solo reemplaza projects/portafolio/index.html (no hay cambios de servidor)
+  - Celulares: menú ☰ que despliega los botones, contadores (incluye Proyectos) siempre a la vista y botón ✉ Contacto.
+  - "Mi camino": letreros con fecha, cargo y empresa; GAET quedó como etapa terminada. La fecha de término es provisoria
+    ("Ene 2026 – 2026"): búscala en el código (HIST) y reemplázala por la real.
+  - "Mi camino": tablero de competencias ampliado y puesto de Contacto (el teléfono no se publica).
+  - El QR ahora es real (se puede escanear con el celular) y entrega las pistas de los secretos.
+  - Lugares: el Valle solo aparece después de entrar una vez por su portal.
+  - Valle: aves, libélulas y lechuzas; sin mariposas ni pelotitas de colores; tobogán rodeando la isla.
+  - Personaje: corre más rápido, corre con los brazos atrás y salta estilo Mario (mantén Espacio para saltar más alto).
+  - Polera del deportista: número 11 al doble de tamaño.
+  - Más secretos escondidos (pistas en el QR).
+
+
+Ronda E (esta versión): reemplaza index.html y estos archivos de servidor
+  - projects/portafolio/index.html
+  - api/_boot.php, api/musica.php, api/ranking.php, api/install.php, api/cv.php (NUEVO) y panel/index.php
+  - No hace falta volver a correr install.php (las tablas ya existen); si quieres, sube también el nuevo install.php y bórralo después.
+  - Crea dos carpetas dentro de projects/portafolio:  /music  y  /cv   (install.php también las crea).
+  - /music: pon ahí tus canciones (mp3, ogg, wav, m4a, aac). En el panel > Música aparecen solas, SIN publicar.
+    Ahí puedes cambiar el nombre que se muestra, el orden (↑ ↓ ⤒) y publicar/despublicar cada una.
+    Se reproducen en el mapa Música y con los botones de pista junto al puesto de BBazz.
+  - /cv: pon ahí tus CV (pdf, docx, doc, odt). En el panel > CV eliges cuál está publicado (o ninguno).
+    El botón "Descargar CV" del contacto abre el publicado.
+  - Contacto: LinkedIn linkedin.com/in/bastianis. El teléfono no se publica.
+  - Ranking de recolectores: ahora muestra 10.
+  - GAET: la fecha de término quedó provisoria como "Ene 2026 – Ago 2026" (busca HIST en el código si hay que ajustarla).
+
+
+Ronda F (esta versión): reemplaza index.html y estos archivos de servidor
+  - projects/portafolio/index.html
+  - api/_boot.php, api/ranking.php, api/install.php, panel/index.php (reemplazar)
+  - api/enlaces.php (NUEVO): tiempos del minijuego Caza-enlaces del Acortador.
+  - No hace falta volver a correr install.php: la columna "ms" del ranking y la tabla "enlaces" se crean solas la primera vez que se usan.
+  - Ranking de recolectores: ahora es un ranking de los 10 MEJORES TIEMPOS juntando las hojas (un tiempo por nombre). Sigues aprobando los nombres en el panel > Ranking (los registros antiguos sin tiempo no aparecen en el tablero).
+  - Panel > Acortador (NUEVO): lista de tiempos del Caza-enlaces; puedes eliminar los sospechosos.
+  - Los botones de la música ahora están en el mapa Música, junto a la rocola (ya no están en el puesto de BBazz del mapa inicial).
+  - La fecha de término de GAET sigue provisoria ("Ene 2026 – Ago 2026").
+
+
+Ronda G (esta versión): reemplaza index.html y estos archivos de servidor
+  - projects/portafolio/index.html
+  - api/_boot.php, api/carrera.php, api/enlaces.php, api/install.php, panel/index.php (reemplazar)
+  - api/boveda.php (NUEVO): marcas del juego de la Bóveda (más combinaciones descifradas).
+  - No hace falta volver a correr install.php: la tabla "boveda" se crea sola la primera vez que alguien termina una partida.
+  - Panel > Bóveda (NUEVO): lista de marcas; puedes eliminar las sospechosas.
+  - Todos los tableros de récords (hojas, carrera, acortador, bóveda) ahora muestran la fecha en que se logró cada marca.
+  - Pausa: botón "Pausa" o tecla P (detiene juego, cronómetros, música y sonido).
+  - Motos de recompensa: juntar todas las hojas desbloquea la Custom Bob Bobber 800cc; visitar los 6 mapas temáticos
+    (Música, Obra EDPs, Acortador, Bóveda, Mi camino y Motódromo) desbloquea la Kawasaki Ninja 650 verde. El botón "Moto" las cambia cuando quieras.
+
+
+Ronda H (esta versión): reemplaza index.html y estos archivos de servidor
+  - projects/portafolio/index.html
+  - api/_boot.php, api/mensaje.php, api/install.php, panel/index.php (reemplazar)
+  - api/config.php: NO lo reemplaces si ya tienes el tuyo funcionando. Solo agrégale (opcional) esta línea:
+        'notify_to' => 'tu-correo@ejemplo.com',
+    Es el correo al que llega el aviso de cada mensaje. Si no la pones, usa el de siempre. La dirección vive solo en el servidor: la web ya no muestra ningún correo.
+  - No hace falta correr install.php: la tabla de mensajes gana las columnas "correo" y "teléfono" sola con el primer mensaje nuevo.
+  - Contacto (NUEVO): ahora es un formulario (nombre y correo obligatorios, teléfono opcional, mensaje). Cada mensaje:
+      1) queda guardado en el panel > Buzón (ahí lo marcas leído o lo eliminas), con correo y teléfono;
+      2) se envía además a tu correo (usa la función mail() del hosting; si tu hosting la bloquea, igual lo verás en el panel).
+    Límite de 5 mensajes por hora por visitante y un campo trampa contra bots.
+  - Audios de las motos (opcional): crea la carpeta projects/portafolio/audios/ y sube ahí fz.mp3, kawasaki.mp3 y bobber.mp3
+    (también se aceptan .ogg, .wav o .m4a). Si el archivo existe, se usa ese sonido en la animación de inactividad sobre la moto;
+    si no, suena el motor sintetizado. Se reproducen hasta 4 segundos. Dentro de la carpeta hay un LEEME con los detalles.
+  - Hojas, pernos y notas ahora se guardan en el navegador: si recargas la página, el avance de los recolectables sigue ahí (y el cronómetro de las hojas).
+  - Pausa: botón amarillo grande sobre "Reiniciar progreso".
+
+Restablecer la clave del panel
+  En cPanel > phpMyAdmin > tu base > pestaña SQL, ejecuta:
+      UPDATE settings SET v = '$2y$10$hTfMMyxY3yL/qKEZz4BuB.aQPDsRN1uKzdgMMu/gI0DifI8MUM9w2' WHERE k = 'admin_hash';
+  (usuario: bastian). Esa línea deja como clave la que Claude te entregó en el chat. Cámbiala después en el panel > Cuenta.
+
+Ronda I (esta versión)
+  Reemplaza projects/portafolio/index.html y estos archivos de servidor: api/mensaje.php y api/config.php SOLO si no tienes tu config propio
+  (si ya funciona, no reemplaces config.php).
+  - Música propia (mapa de música): sube tus mp3 a la carpeta  projects/portafolio/music/  y luego entra al panel > Música:
+    ahí aparecen SIN PUBLICAR; pulsa "Publicar" en cada una (y ordénalas y nómbralas). Mientras no publiques ninguna, suena la melodía demo.
+  - Sonido del juego: ver "Ronda J" más abajo (nombres y carpetas definitivas).
+  - Comentario final: al completar TODO (hojas, pernos, notas, todos los secretos, todos los trajes y los 4 proyectos) aparece un formulario
+    con comentario y "¿versión extendida?". Llega al panel > Buzón como "Comentario final del juego" (nombre y correo opcionales).
+
+Ronda J (esta versión)
+  Reemplaza projects/portafolio/index.html. No cambia nada del servidor.
+  - Trajes: la tecla C (y cualquier otra vía) solo permite ponerse trajes que ya desbloqueaste. Si no recibes el cambio, recarga con Ctrl+F5
+    (el navegador puede estar usando una versión antigua guardada en caché).
+  - Pelo: se quitó la segunda capa de pelo (el mechón de arriba) de todos los personajes.
+  - Audio. Crea dentro de projects/portafolio/ la carpeta  audios/  con tres subcarpetas (también se acepta el nombre audio/). Todo es opcional:
+    si un archivo no existe, ese sonido simplemente no suena. Todos .mp3.
+      audios/motos/   bobber_andando bobber_quieta bobber_rrum  fz_andando fz_quieta fz_rrum  kawasaki_andando kawasaki_quieta kawasaki_rrum
+      audios/juego/   aterrizaje caida escalera hoja jetpack mostaza paso perno salto1 salto2 shushu
+      audios/fondos/  acortador1 acortador2  boveda1 boveda2  construccion1 construccion2  historia1 historia2
+                      musica1 musica2 musica3 musica4  contrarreloj contrarreloj_carrera
+                      mapa_dia  mapa_atardecer1 mapa_atardecer2  mapa_noche1 mapa_noche2
+    Reglas de la música de fondo (en bucle hasta silenciar o cambiar de mapa):
+      * Al entrar a un mapa suena la pista 1; si sales y vuelves a entrar, suena la 2 (en el mapa de música, 3 y 4; luego vuelve a la 1).
+      * Isla y valle comparten pistas según la hora: día (mapa_dia), atardecer y noche. Cada vez que cambias el modo día/atardecer/noche,
+        o vuelves a entrar al mapa, avanza a la siguiente pista de ese modo.
+      * Contrarreloj: contrarreloj.mp3 en el mapa y contrarreloj_carrera.mp3 mientras corres.
+      * En el mapa de música, si suena tu música (reproductor) o el escenario, el fondo se apaga.
+    Sonidos: cada moto tiene su sonido quieta (montado y detenido, también con el jetpack puesto), andando (en movimiento) y rrum
+    (uno por cada acelerón de la animación de inactividad). paso = un solo paso (suena en cada pisada). Mostaza y shushu suenan al
+    encontrarlas y en bucle en sus animaciones. Jetpack: 50% puesto, 100% al propulsar. Las notas ya no tienen sonido (las reemplazará el minijuego musical).
+
+Ronda K (esta versión) · Escenario con reproductor grande y minijuego de ritmo
+  Reemplaza projects/portafolio/index.html y estos archivos de servidor (todos juntos):
+      api/_boot.php   api/musica.php   api/musica_pts.php (NUEVO)   panel/index.php
+  No cambies api/config.php. No hace falta correr install.php: la columna "jugable" y la tabla de récords se crean solas al usar el panel o el juego.
+  - Mundo Música: ya no hay botones en el suelo. Sube al escenario (pulsa E cerca de él): aparece el reproductor GRANDE (pista, barra de tiempo, anterior/play/siguiente,
+    lista de canciones). Fuera del escenario queda solo el mini reproductor pequeño de siempre.
+  - Minijuego de ritmo: en el reproductor del escenario, cada canción JUGABLE tiene el botón "Jugar" y un botón de récords. Teclas U I O P (o los 4 botones en pantalla táctil).
+    Las notas se calculan analizando el audio de la propia canción (siempre las mismas para la misma canción, funciona con cualquier mp3 que subas).
+    Puntos por nota: 3 perfecta, 2 bien, 1 justa. 100 puntos en una canción = traje Músico. Cada canción tiene su tabla de récords (las 10 mejores marcas, una por nombre).
+  - Panel > Música: cada canción tiene el botón "Hacer jugable / Quitar jugable". Los mixes largos déjalos como "solo escuchar": se reproducen igual pero no tienen minijuego.
+    (Ojo: las canciones nuevas aparecen como JUGABLES por defecto; quita lo jugable a los mixes largos.) Abajo hay una lista de los últimos récords con "Eliminar".
+  - Las notas coleccionables ya no existen: el chip "Notas" y su conteo desaparecen y el traje Músico se gana solo en el minijuego.
+    El comentario final se activa al completar hojas, pernos, mascotas, secretos, todos los trajes y los 4 proyectos.
+
+Ronda L (esta versión) · Sonido, correcciones y mensajes
+  Reemplaza projects/portafolio/index.html y api/ranking.php (el límite de tiempo del tablero de hojas subió de 1 h a 7 días: ese límite era la causa del aviso
+  "Guardado en este navegador (demostración)" aunque el servidor sí estuviera conectado; ahora, si el servidor rechaza algo, el juego dice el motivo real).
+  - Botón 🎵: abre el panel SONIDO con MÚSICA y EFECTOS (silenciar + volumen cada uno). Todos los efectos suenan más bajos; la moto quieta al 60%.
+  - Loops (jetpack, moto quieta): se recorta el silencio del encoder mp3 al principio y al final, sin tocar tus archivos, para que el loop no suene cortado.
+  - Aterrizaje: 60% si caes desde menos que la altura del doble salto, 100% si caes desde esa altura o más.
+  - Perros: máximo 2 ladridos por animación de inactividad; gatos 2 o 3 maullidos.
+  - Salto1/salto2 ahora suenan también sobre la moto. Con CTRL en moto: RRUM con sonido y brazo derecho.
+  - Contrarreloj: meta de 3.500 puntos de trucos; el traje Motero se entrega al cruzar la meta. Traje Motoquero: se gana al completar la pista del cielo.
+  - Mensajes de traje/moto con humor; moto con su nombre (Yamaha FZ 150cc / Kawasaki Ninja 650cc / Custom Bob Bobber 800cc).
+  - Todos los mensajes esperan 0,8 s antes de aceptar clics. Los formularios de ranking desaparecen tras anotarte. Caseta de correos con su círculo. Menú "Traje".
+  - Chispa tiene sonidos nuevos (sintetizados, sin archivos).
+  - Si en tu hosting no suena la música: Panel > Música, comprueba que las pistas estén "publicadas", que se oigan en el reproductor del panel y que los mp3 estén en projects/portafolio/music/.
+
+Ronda M (esta versión) · Torre de ductos (grúa estilo Tower Bloxx)
+  Reemplaza projects/portafolio/index.html y sube estos archivos de servidor (todos juntos):
+      api/_boot.php   api/torre.php (NUEVO)   panel/index.php
+  No cambies api/config.php. No hace falta correr install.php: la tabla "torre" se crea sola al usar el juego o el panel.
+  - Obra EDPs > grúa > cabina (E): la cámara pasa a un plano lateral 2.5D mirando la fachada del edificio. El ducto cuelga del gancho y oscila; Espacio (o el botón Soltar) lo suelta.
+    Tienes 3 vidas (un ducto que falla o una torre que se desploma por descentrada cuesta una vida). Máximo 250 ductos. Esc termina la torre.
+  - 20 ductos en pie = traje Constructor (se entrega al terminar el juego).
+  - Al terminar, el edificio queda tan alto como la torre; los ductos se quedan y se puede trepar la torre (E al pie de ella) con el sonido de la escalera.
+  - Tablero de las 10 torres más altas en el mapa (tablero amarillo cerca de la grúa) y en el panel, pestaña "Torre" (para eliminar marcas dudosas).
+  - Ya no se recogen ductos del acopio: el juego es solo apilar.
+
+Ronda N (esta versión) · Motos nuevas, personajes y animaciones de inactividad
+  Solo reemplaza projects/portafolio/index.html. No hay cambios de servidor en esta ronda.
+  - Las 3 motos (FZ amarilla, Bobber negra con cobre y Ninja verde) se modelaron de nuevo, con formas propias y sin logos de marcas.
+  - Los ojos de Shushu ahora son verdes.
+  - "Traje(s)" volvió a llamarse "Personaje(s)". El Músico ya no lleva audífonos.
+  - Cada personaje tiene su propia animación al quedarse quieto en el suelo (después de ~15 s sin moverte):
+      Deportista: flexiones · Motoquero: lee un libro (la hoja ahora pasa por el lado de las páginas) · Ingeniero: saca un notebook y trabaja
+      Músico: toprock y headspin · Motero full parche: brazos cruzados esperando · Cortalinks: corta eslabones con las tijeras
+      Constructor: se sienta a comer su colación · Administrativo: llamada importante · Cerrajero: juega con un manojo de llaves
+  - Personajes nuevos (no cuentan para el desbloqueo "todos los personajes"):
+      Alienígena: abrir todos los letreros de "Mi historia" (las 6 estaciones, el retrato y las competencias). En el suelo: luces blancas lo cubren.
+      Deadpool: guardar tu nombre en los 6 rankings (hojas, contrarreloj, acortador, bóveda, torre y música). En el suelo: katana, pistolitas y baile.
+      Casstiko (secreto, no aparece en el menú hasta ganarlo): haber jugado todos los minijuegos (contrarreloj, ritmo, torre, acortador y bóveda).
+      Mide 2/3 del normal. En el suelo domina una pelota; en las plataformas juega Tetris de guata.
+
+Ronda O (esta versión) · Kawasaki nueva, pata de la moto, Motódromo y chaqueta de motero
+  Solo reemplaza projects/portafolio/index.html. El único cambio en el servidor es un texto del panel (Autódromo -> Motódromo); si quieres verlo, sube también panel/index.php.
+  - La Kawasaki Ninja se rehízo completa siguiendo la foto de referencia (parabrisas alto, faro angular, carenado verde y negro, cola con franjas y calcomanía "Ninja").
+  - Las motos estacionadas tienen la pata de cabra puesta, ahora en el lado izquierdo; al montarlas la pata desaparece.
+  - "Autódromo" pasó a llamarse "Motódromo".
+  - Bajarse y volver a subir a la moto es más confiable: la tecla E ya no se pierde si el foco quedó en un botón de la pantalla y al bajar el personaje busca un lado con suelo firme.
+  - RRUM sobre la moto: Ctrl, la tecla R o el botón RRUM en pantallas táctiles.
+  - Si un mensaje abre otro, el segundo espera a que cierres el primero.
+  - Motero full parche: chaleco con 3 parches (B'Bazz al frente, "Ángel de la muerte" al costado y el escudo grande en la espalda sin texto), bolsillo, bandana de calavera rehecha y cejas serias y escépticas.
+  - Corregidos: libro al revés al leer acostado, notebook del Ingeniero hundido en el estómago y brazos cruzados del Motero.
+  - El jetpack ahora cambia un poco de tono al acelerar.
+  - Sonidos: las motos y el jetpack usan tus mp3 (audios/motos/ y audios/juego/jetpack.mp3); si cambias alguno, que sea un loop de 2 a 4 s con revoluciones constantes.
+
+Ronda P (esta versión) · servidor, torre con pisos, escaleras y ajustes
+  Sube projects/portafolio/index.html Y la carpeta api/ completa (api/_boot.php, musica.php, torre.php, mensaje.php, salud.php y el resto) para que todos los archivos sean de la misma versión.
+  - Si algo del servidor falla, el juego ahora dice qué archivo y qué código respondió (por ejemplo "el servidor respondió 404 en api/torre.php"). Además prueba automáticamente api/ junto a la página y /projects/portafolio/api.
+  - Si el error dice 404: ese archivo no está en la carpeta api/ que usa el sitio. Revisa que no exista otra carpeta api/ vieja en public_html que tape a projects/portafolio/api.
+  - Nuevo api/salud.php: abre https://TU-SITIO/api/salud.php?k=TU_CLAVE_DE_INSTALACION y muestra la versión de PHP, qué archivos y tablas hay y qué canciones ve el servidor. Bórralo cuando termines de revisar.
+  - api/mensaje.php: si la base de datos no acepta emojis, reintenta el guardado sin ellos en vez de dar error.
+  - Canciones del escenario de música: si la carga falla ya no se queda con la lista demo, avisa el motivo y reintenta al volver a abrirlo.
+  - Torre de la obra: cada piso del edificio se puede pisar, con escalera propia hasta el último. El ranking se movió a otro lugar y el cartel de la grúa dice "GRÚA TORRE ¿cuántos ductos eres capaz de apilar?".
+  - Trepables (escalera, grúa, ductos, torre): E te agarra a cualquier altura, Shift sube y baja más rápido y Espacio (o el botón Saltar) te suelta.
+  - Jetpack: se guarda y se saca con la tecla Q.
+  - Sonidos: saltos al 55 %, aterrizajes -30 %, Kawasaki quieta +5 % y en marcha -20 %. Los loops de FZ, Kawasaki, jetpack y escalera se unen sin corte; la Bobber quedó como antes.
+  - RRUM con la mano derecha; micrófono bien sostenido al cantar; el 11 de vuelta en la polera del Deportista; bandana de calavera con la foto de referencia.
+  - Al entrar a un mapa nuevo, el portal para volver queda detrás de donde apareces.
+  - Cartel de versión en el cerro de Historia (versión y días de trabajo), y botón Contáctame más grande, bajo el título de la isla.
+  - Los mensajes de desbloqueo ya no describen a los personajes y hablan en primera persona.
+
+Ronda P2 (esta versión) · el Valle ahora es una ciudad
+  Solo reemplaza projects/portafolio/index.html (la carpeta api/ es la misma de la Ronda P).
+  - El Valle BNIS se rehízo como una ciudad de 440 x 440 m (más del triple de superficie): manzanas con edificios, parques, plaza central, rascacielos escalonados y tres portales detrás de donde apareces (volver a la pista y Mundo Música).
+  - Varios edificios se pueden recorrer por dentro (puerta, mostrador y luces). Los pads verdes del suelo catapultan a las azoteas; en los rascacielos hay pads en cadena hasta la cima.
+  - Abismos: nueve saltos con rampa naranja en calles y lotes de trucos. Si no llegas al otro lado caes al vacío y reapareces en el último punto seguro.
+  - Los gruñones son criaturas azules y furiosas que reemplazan a los peatones: al chocarlos hacen un puf de humo y desaparecen (sin sangre). Reaparecen solos.
+  - Powerups flotantes: tiempo extra, congelar, imán, turbo, rebote, explosión de humo y puntos dobles.
+  - Central de misiones (tecla E en la plaza o botón Misiones en pantalla): 20 misiones con tiempo, radar y puntos. El avance se guarda en el navegador.
+  - Las hojas de cuaderno del valle siguen siendo las mismas, ahora repartidas por la ciudad (calles, azoteas y sobre los abismos).
+  - La cámara ya no atraviesa los edificios.
+
+Ronda P3 (esta versión) · vida y combate en la ciudad, desbloqueos y menú de lugares
+  Solo reemplaza projects/portafolio/index.html.
+  - Ciudad: ahora tienes 100 de vida (barra en el panel). Los gruñones te quitan 20 al tocarte y, si ibas en moto, te botan de ella. Si llegas a 0 reapareces en la plaza con la vida llena.
+  - Solo los eliminas embistiéndolos en moto acelerando (más de 6 m/s) o saltando sobre su cabeza; si vas quieto o a pie, te lastiman.
+  - Powerups: el Imán se reemplazó por el Escudo (sin daño y los pisas con un toque) y se sumó el Corazón (recupera la vida). El Turbo bestia ahora multiplica por 1,5 la velocidad y la aceleración (y la carrera a pie) durante 9 s.
+  - Desbloqueos: Deadpool se consigue guardando tu nombre en los 6 rankings (hojas, carrera, enlaces, bóveda, torre y música; en música basta con aparecer en el ranking de 1 canción). Casstiko se consigue terminando una partida en cada minijuego (carrera, música, torre, enlaces y bóveda) y completando una misión en la ciudad.
+  - El menú Lugares ahora es un acordeón separado por mapa (Isla, Valle y Otros mapas).
+
+Ronda P5 (esta versión) · valle con tres tipos de gruñones y 28 misiones, portales en Mi historia y ajustes de minijuegos
+  Solo reemplaza projects/portafolio/index.html.
+  - Portales: todos los viajes entre mapas pasan por «Mi historia». Al final del camino hay un Centro de mundos con siete portales (Música, Bóveda, Acortador, Obra EDPs, Valle, Contrarreloj y volver a la isla). Los mapas solo tienen dos portales, ambos para volver a Mi historia: detrás de donde apareces y en el otro extremo. Al final de la pista aérea quedan solo Contrarreloj y volver a la isla. Siguen pidiendo haber visto los 4 proyectos (y la moto para Contrarreloj).
+  - Valle: tres tipos de gruñones de la misma especie: azul (lento), verde (pequeño, el doble de rápido) y rojo (te persigue a saltos, con la altura de tu primer salto). Los eliminados reaparecen solos tras unos segundos y todos se reponen al comenzar una misión.
+  - Valle: 28 misiones en 6 categorías (gruñones, conducción, acrobacias, exploración, destrucción y paracaídas): circuitos contrarreloj por la ciudad, saltos entre azoteas, entrega urgente, rompe cajas y barriles, letras B-N-I-S, salto en paracaídas y más. Al elegir una misión apareces en el punto de partida adecuado y arriba aparece un cartel grande con el nombre, el objetivo, el tiempo y el avance.
+  - Valle: la Central de misiones ahora tiene plataforma, luz y cartel gigante; botón «Plaza» (o tecla H) y entrada en Lugares para volver al centro; la vida queda fija arriba y no se monta con el menú de Lugares; las calles tienen colores, nombres en carteles y barrios distintos.
+  - Todos los objetos del valle (azoteas, mostradores, postes, farolas) son sólidos. Las hojas y los powerups nunca quedan juntos ni dentro de bloques; el árbol que tapaba un portal se quitó.
+  - Isla: los islotes flotantes de tierra se pueden pisar (si caes, vuelves al último punto seguro) y en la grúa puedes saltar sobre el bloque de carga y quedarte ahí.
+  - Isla: se quitó el contador de notas; el botón Contáctame es más grande y celeste.
+  - Moto: si la sueltas o caes al vacío, vuelve al último punto seguro y no queda flotando en el aire.
+  - Parkour: tras 10 caídas aparece una ayudita (SÍ / NO, yo puedo). Con SÍ se crea un camino alternativo ancho y de subida suave hasta la moto; con NO queda abajo el botón «Ayuda del parkour» para activarla cuando quieras.
+  - Minijuegos: botón «Terminar partida» durante cualquier juego (conserva lo avanzado y termina). Guitar hero con anillos que muestran cuándo pulsar. Torre: si se derrumba toda la torre pierdes al tiro (un ducto caído sigue quitando una vida). Bóveda: una sola oportunidad, cuenta regresiva de 3 s y cartel mucho más pequeño.
+  - Casstiko: pelo rubio tipo taza y nueva pose de tetris (boca abajo con la consola frente a la cara).
+
+Ronda P6 (esta versión) · radar tipo GTA, sonidos, dos gruñones nuevos, lluvia de tomates y porotera casera
+  Solo reemplaza projects/portafolio/index.html.
+  - Valle: el minimapa ahora es un radar circular abajo, estilo GTA clásico: gira con la cámara, la N roja marca el norte, el jugador queda al centro y los objetivos fuera de alcance se marcan en el borde. En el celular queda abajo al centro, entre el joystick y el botón Salto.
+  - Valle: dos gruñones nuevos. Amarillo «Chispero» (rayo en la cabeza): avanza en zigzag y a ráfagas rápidas, y luego se detiene a vibrar. Morado «Brujo» (sombrero de mago): desaparece en una nube de humo y reaparece más cerca de ti cada ~2,5 s. Hay dos misiones nuevas para ellos (31 misiones en total).
+  - Valle: nueva misión «Lluvia de tomates» (categoría Puntería), inspirada en el juego del Bart: desde la vereda lanzas tomates (tecla X o botón 🍅) a los cinco gruñones que cruzan la calle, cada uno con su movimiento. Azul vale 1, verde y rojo 2, amarillo y morado 3. Tiene ayuda de puntería.
+  - Valle: 5 piezas escondidas (botella plástica, globo, paquete de porotos, tijeras y carrete de pita), marcadas en el radar con un círculo rosado y una baliza. Al juntarlas fabricas la porotera casera: se equipa y se guarda con la tecla 1 (o el botón del costado), se dispara con X o el botón 🫘 y cada poroto elimina a un gruñón. El avance se guarda en el navegador.
+  - Valle: los pads de salto ahora son trampolines (base oscura, borde amarillo, tela celeste y una flecha giratoria hacia arriba) y suenan con un «boing».
+  - Sonidos nuevos hechos con el sintetizador del navegador: al pulsar E sobre cualquier cosa, al leer carteles y correos, al elegir misiones, y uno propio para cada monolito de la isla (bóveda con cerrojos, acortador digital y la obra EDPs con motor, cabrestante, agarre y suelta). También en la grúa y la torre del mapa de la obra, y las tijeras del Caza-enlaces hacen «chac».
+  - Se renovaron varios sonidos ambientales que se parecían a avisos del PC: ahora son trinos con chisporroteo.
+  - La tecla Esc ahora pausa y reanuda el juego (la tecla P también sigue funcionando). Si hay una ventana o panel abierto, Esc lo cierra primero.
+
+Ronda P7 (esta versión) · gruñones nuevos, powerups renovados, porotera estilo shooter y 3 bonus
+  Solo reemplaza projects/portafolio/index.html.
+  - Colisiones: los objetos que se podían atravesar (bloques, ductos, etc.) ahora son sólidos en todos los mundos.
+  - Bóveda: el botón de inicio está en la placa dorada del centro de las 4 placas de colores y, mientras dura la partida, la cámara se pone vista desde arriba; al terminar vuelve a la normalidad.
+  - Misiones del valle: al elegir una misión se muestra un mapa con la plaza, el círculo rojo y el edificio, y la misión parte desde la plaza central (con los gruñones en el camino). Los círculos de destino quedan más lejos.
+  - Sonidos: bóveda rehecha (trinquete, cerrojos, puerta pesada) y el acortador de enlaces ahora tiene tres: palanca, compresión del enlace y generación del QR.
+  - Parkour: la ruta alternativa ahora es un camino continuo en vez de discos.
+  - Lugares: los mapas se agregan al menú «Lugares» apenas se llega a los portales, al final de «Mi historia».
+  - Gruñones renovados: verde corredor (más rápido, con carrera), rojo flaco tipo diablillo que salta, amarillo con aspecto de alfil que se mueve como pieza de ajedrez (diagonal, recto o en L, sin quedarse quieto), azul con cara de tonto y morado mago anciano con capa, barba blanca y varita. Los que te ven a unas 2 cuadras te persiguen; los demás deambulan por la ciudad.
+  - Powerups: duran 20 s, el personaje brilla con el color del que tenga activo, y ya no se acaban: cada 20 s reaparecen en lugares al azar (la misma cantidad), parpadeando en los últimos 3 s. Canguro = saltos 3 veces más altos, Turbo = 3 veces más rápido, Tiempo = gruñones 3 veces más lentos, Explosión = se lleva en la mano, se detona con la tecla B o con el botón (estalla sola a los 20 s) y un círculo rojo en el suelo marca su alcance.
+  - Los textos usan siempre «derrotar» para los gruñones. El daño que reciben ahora depende del tipo de gruñón.
+  - Porotera: clic derecho apunta y clic izquierdo dispara (como en un juego de disparos en tercera persona). El ícono es una porotera y los botones ya no se superponen al jetpack. Se sostiene con la mano izquierda en la botella (apuntando al frente) y la derecha en el globo (que ahora es un globo desinflado). Si te quedas quieto con ella: apunta a tu alrededor, mira al cielo, dispara al aire, baja la guardia y el poroto te cae en la cabeza.
+  - Radar: la N ahora va fuera del círculo, en negrita y sin fondo. Las piezas y powerups mantienen una separación mínima entre sí.
+  - Charcos: hay 5 charcos repartidos por el valle (uno es la fuente de la plaza). Hay bonus escondidos, estilo Kid Klown de la SNES, que se activan de maneras distintas; se pueden repetir cuando quieras. Al terminar un bonus vuelves a la plaza con el superpoder ganado (si estabas en una misión, esta termina).
+  - Superpoderes: invencibilidad (3 veces más rápido, derrotas gruñones al tocarlos), súper salto (con mini sismo al caer) y modo gigante (5 veces más grande).
+  - Hay un Personaje nuevo que se desbloquea al superar todos los bonus.
+
+Ronda P7b (ajustes) · plaza segura y bonus
+  Solo reemplaza projects/portafolio/index.html.
+  - Valle: los gruñones no pueden entrar a la plaza central (es zona segura); los que quedaban dentro reaparecen en otro lugar.
+  - Valle: los gruñones verdes son un 10 % más lentos.
+  - Charcos: cada charco se ve igual y aparece como un punto celeste en el radar; la detección de la caída es más tolerante. Los bonus se probaron completos (entrada, avance, premio y regreso a la plaza).
+
+Ronda P8 · bonus en 3D, jetpack temporal y un secreto en el valle
+  Solo reemplaza projects/portafolio/index.html.
+  - Los 3 bonus ahora se juegan en 3D, con el personaje que estés usando y los gruñones, las mascotas y la chispa originales (ya no son dibujos).
+  - Solo UNO de los 5 gruñones azul oscuro da el bonus 3, solo UNO de los 5 charcos da el bonus 1 y solo UNO de los 5 trampolines morados da el bonus 2. El charco se activa saltando directo sobre él (un salto simple sirve) y el trampolín cayendo desde una altura mayor a un doble salto (por ejemplo desde una azotea) sin rebotar antes en él mismo.
+  - Nuevo powerup Jetpack (solo aparece si aún no tienes el jetpack): 20 s de vuelo.
+  - Hay un secreto en lo más alto del valle. Quien lo encuentre tendrá una ayuda en el GPS.
+
+Ronda P9 · Jardín Botánico, portales reordenados, camino del parkour y gruñones negros
+  Solo reemplaza projects/portafolio/index.html.
+  - «Mi historia» pasa a llamarse Jardín Botánico y se rehízo a la mitad del tamaño, inspirado en el Jardín Botánico Nacional de Viña del Mar: se empieza en un camino de tierra con un sauce llorón, el muro de concreto con el primer letrero (con mi foto) y escalones de concreto que suben a un puente de madera arqueado que cruza una laguna rodeada de roca, con patos, nenúfares y flores de loto. Después sigue un sendero de concreto blanco con macetas y los letreros de cada etapa.
+  - Los letreros son más bajos y están girados hacia el camino, para leerlos sin darse vuelta. Al final están el arco «HOY», las competencias, el contacto y una cúpula de concreto blanco.
+  - Portales: los portales temáticos (Música, Bóveda, Acortador, Obra EDPs, Valle y volver a la isla) ahora están alrededor de la cúpula del Jardín. Los mapas aparecen en «Lugares» al llegar a la cúpula. El portal de entrada al Jardín (en la isla y en el estacionamiento) y la cúpula quedan bloqueados hasta ver todos los proyectos.
+  - Al final de la pista aérea hay un estacionamiento: el portal de Contrarreloj está al centro y, un poco más atrás, a cada lado, los de volver a la isla y Jardín Botánico. Contrarreloj solo se desbloquea al completar el circuito aéreo en moto (llegar al estacionamiento), también desde «Lugares».
+  - Ayuda del parkour: el camino amarillo ahora acompaña a las plataformas principales y sube directo hasta la moto, sin vueltas extra y sin ramal hacia el shushu.
+  - Valle: solo la plaza central es zona segura; los gruñones pueden andar por todo el resto, incluso dentro de las casetas en las que se puede entrar (y salen por la puerta).
+  - Nuevo gruñón negro «Travieso» (cejas de pillo, sonrisa chueca): corre 1,5 veces más rápido que el azul, rebota en los trampolines y puede subirse a los edificios para bajar después a perseguirte.
+  - Versión 1.25.
