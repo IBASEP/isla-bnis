@@ -1,0 +1,98 @@
+{
+ "pc_isla": {
+  "frameMs": 890.9,
+  "renderCpuMs": 4,
+  "calls": 258,
+  "tris": 581689,
+  "geos": 293,
+  "texs": 14,
+  "progs": 21,
+  "meshes": 6153,
+  "visible": 1277,
+  "instances": 6041
+ },
+ "pc_parkour": {
+  "frameMs": 1013.2,
+  "renderCpuMs": 4.1,
+  "calls": 174,
+  "tris": 556852,
+  "geos": 343,
+  "texs": 18,
+  "progs": 21,
+  "meshes": 6153,
+  "visible": 1272,
+  "instances": 5885
+ },
+ "pc_valle": {
+  "frameMs": 211,
+  "renderCpuMs": 5.1,
+  "calls": 41,
+  "tris": 152334,
+  "geos": 367,
+  "texs": 19,
+  "progs": 27,
+  "meshes": 6153,
+  "visible": 766,
+  "instances": 935
+ },
+ "pc_musica": {
+  "frameMs": 95.5,
+  "renderCpuMs": 1.4,
+  "calls": 28,
+  "tris": 36536,
+  "geos": 415,
+  "texs": 17,
+  "progs": 23,
+  "meshes": 6153,
+  "visible": 249,
+  "instances": 0
+ },
+ "movil_isla": {
+  "frameMs": 215.7,
+  "renderCpuMs": 3.8,
+  "calls": 225,
+  "tris": 308760,
+  "geos": 290,
+  "texs": 14,
+  "progs": 21,
+  "meshes": 6152,
+  "visible": 1248,
+  "instances": 1603
+ },
+ "movil_parkour": {
+  "frameMs": 138.1,
+  "renderCpuMs": 2.9,
+  "calls": 115,
+  "tris": 300636,
+  "geos": 325,
+  "texs": 14,
+  "progs": 21,
+  "meshes": 6152,
+  "visible": 1245,
+  "instances": 1537
+ },
+ "movil_valle": {
+  "frameMs": 30.3,
+  "renderCpuMs": 1.4,
+  "calls": 52,
+  "tris": 154314,
+  "geos": 360,
+  "texs": 19,
+  "progs": 27,
+  "meshes": 6152,
+  "visible": 799,
+  "instances": 935
+ },
+ "movil_musica": {
+  "frameMs": 16.3,
+  "renderCpuMs": 1.3,
+  "calls": 29,
+  "tris": 19022,
+  "geos": 406,
+  "texs": 17,
+  "progs": 23,
+  "meshes": 6152,
+  "visible": 249,
+  "instances": 0
+ }
+}

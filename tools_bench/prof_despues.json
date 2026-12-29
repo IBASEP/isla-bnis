@@ -1,0 +1,46 @@
+{
+ "pc": {
+  "isla": {
+   "frames": 8,
+   "jsMsPerFrame": 7.16,
+   "gcMs": 0
+  },
+  "parkour": {
+   "frames": 8,
+   "jsMsPerFrame": 3.11,
+   "gcMs": 0
+  },
+  "valle": {
+   "frames": 28,
+   "jsMsPerFrame": 3.06,
+   "gcMs": 1
+  },
+  "musica": {
+   "frames": 47,
+   "jsMsPerFrame": 1.5,
+   "gcMs": 2
+  }
+ },
+ "movil": {
+  "isla": {
+   "frames": 20,
+   "jsMsPerFrame": 4.66,
+   "gcMs": 0
+  },
+  "parkour": {
+   "frames": 30,
+   "jsMsPerFrame": 4.09,
+   "gcMs": 0
+  },
+  "valle": {
+   "frames": 117,
+   "jsMsPerFrame": 4.08,
+   "gcMs": 18
+  },
+  "musica": {
+   "frames": 228,
+   "jsMsPerFrame": 1.9,
+   "gcMs": 7
+  }
+ }
+}

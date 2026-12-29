@@ -335,3 +335,13 @@ Ronda P10 · correcciones del valle, porotera, bonus y mapa grande
   - Música: cada canción muestra su duración en la lista y en la ventana de récords.
   - Versión 1.26.
 
+Paso 2 de realismo · medir y optimizar (rama realismo)
+  Solo reemplaza projects/portafolio/index.html.
+  - Panel de rendimiento oculto: tecla F3 muestra cuadros por segundo, milisegundos por cuadro, tiempo de actualizar y de dibujar, llamadas de dibujo, triángulos, geometrías, texturas y la calidad activa.
+  - Tres niveles de calidad (Baja, Media, Alta). Al empezar se elige solo según el rendimiento de los primeros segundos (parte en Media, sube a Alta si va muy fluido y baja si va lento). Se puede cambiar a mano en la pausa (Auto, Baja, Media, Alta); la elección manual se recuerda en el navegador.
+  - Qué cambia por nivel: resolución de dibujo, tamaño de las sombras (en Baja se actualizan cada dos cuadros) y cuánto bosque lejano se dibuja (Alta 100 %, Media 70 %, Baja 35 %, siempre se pierde primero lo más lejano). Alta es el aspecto de antes.
+  - Bosque y cordillera lejanos ahora se dibujan por sectores y solo los que están dentro de la vista (antes se dibujaba todo, también lo que quedaba a la espalda).
+  - Lo que está en otro mundo no se recalcula: los mundos ocultos no actualizan sus matrices y las animaciones de la isla corren a baja frecuencia mientras estás en otro mundo. Los gruñones muy lejanos se actualizan uno de cada cuatro cuadros con el tiempo acumulado (misma velocidad y reglas).
+  - Al salir de un mundo se sueltan de la GPU sus geometrías y texturas (se vuelven a subir solas si regresas). Las figuras idénticas comparten una sola geometría.
+  - No cambia controles, reglas, velocidades, escala ni colisiones.
+  - Versión 1.27.

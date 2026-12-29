@@ -317,6 +317,8 @@
     };
     return m;
   }
+  let FSEC = [];
+  const FCH = [];
   const FAR = { R: 15000, r0: 60, NS: coarse ? 288 : 400, base: -540 };
   function hFar(x, z) {
     const r = Math.hypot(x, z);
@@ -345,8 +347,20 @@
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setIndex(new T.BufferAttribute(idx, 1)); g.computeVertexNormals();
     const nm = g.attributes.normal;
     for (let k = 0; k < n; k++) { const c = farColor(pos[k * 3], pos[k * 3 + 2], pos[k * 3 + 1], Math.sqrt(Math.max(0, 1 - nm.getY(k) * nm.getY(k)))); col[k * 3] = c.r; col[k * 3 + 1] = c.g; col[k * 3 + 2] = c.b; }
-    g.setAttribute('color', new T.BufferAttribute(col, 3)); g.boundingSphere = new T.Sphere(new T.Vector3(0, -200, 0), FAR.R + 500);
-    const m = new T.Mesh(g, hazeMat()); m.frustumCulled = false; FARG.add(m); FT.tris += idx.length / 3; FT.verts = n; FT.rings = NR;
+    g.setAttribute('color', new T.BufferAttribute(col, 3));
+    /* sectores: los mismos vértices repartidos en cuñas angulares y 2 bandas (cerca/lejos); cada una con su esfera, así lo que queda fuera de la vista no se dibuja */
+    const m0 = hazeMat(), NSC = 16, per = NS / NSC, jCut = Math.max(2, ringsR.findIndex(r => r > 1600));
+    FSEC = [];
+    for (let band = 0; band < 2; band++) for (let sc = 0; sc < NSC; sc++) {
+      const j0 = band ? jCut : 0, j1 = band ? NR - 1 : jCut, ids = [];
+      for (let j = j0; j < j1; j++) for (let i = sc * per; i < (sc + 1) * per; i++) { const a = j * NS + i, b = j * NS + (i + 1) % NS, c = a + NS, d = b + NS; ids.push(a, b, c, b, d, c); }
+      if (!ids.length) continue;
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9; ids.forEach(v => { const x = pos[v * 3], y = pos[v * 3 + 1], z = pos[v * 3 + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; });
+      const gs = new T.BufferGeometry(); gs.setAttribute('position', g.attributes.position); gs.setAttribute('normal', g.attributes.normal); gs.setAttribute('color', g.attributes.color); gs.setIndex(new T.BufferAttribute(new Uint32Array(ids), 1));
+      const c = new T.Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); gs.boundingSphere = new T.Sphere(c, Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2 + 2);
+      const m = new T.Mesh(gs, m0); m.frustumCulled = false; FARG.add(m); FSEC.push({ m, c, r: gs.boundingSphere.radius, tris: ids.length / 3 });
+    }
+    FT.tris += idx.length / 3; FT.verts = n; FT.rings = NR;
   })();
 
   /* bosque lejano: 40.000+ árboles instanciados en manchas, de 8 a 25 m; sin árboles en lo empinado, en la cumbre ni sobre la línea de árboles; lejos, geometría más simple */
@@ -374,11 +388,17 @@
       }
       return B.build();
     };
-    const groups = {}; spots.forEach(s => { const lod = s[6] > 900 ? 1 : 0, key = s[5] + '_' + lod; (groups[key] = groups[key] || []).push(s); });
+    /* trozos: por tipo, detalle y sector angular (24); dentro de cada trozo, de cerca a lejos. Así se recorta lo que no se ve y, al bajar la calidad, se pierde primero lo más lejano */
+    const NSEC = 24, groups = {}, gcache = {}, mcache = {};
+    spots.forEach(s => { const lod = s[6] > 900 ? 1 : 0, sec = Math.floor(((Math.atan2(s[2], s[0]) + TAU) % TAU) / TAU * NSEC), key = s[5] + '_' + lod + '_' + sec; (groups[key] = groups[key] || []).push(s); });
     Object.keys(groups).forEach(key => {
-      const L = groups[key], kind = +key[0], lod = +key[2], g = mk(kind, lod), im = new T.InstancedMesh(g, hazeMat({ side: lod ? T.FrontSide : T.DoubleSide }), L.length), tri = (g.index ? g.index.count : g.attributes.position.count) / 3;
-      L.forEach((s, i) => { dmy.position.set(s[0], s[1] - .5, s[2]); dmy.rotation.set(0, s[4], 0); dmy.scale.set(s[3] * (.8 + rnd() * .4), s[3], s[3] * (.8 + rnd() * .4)); dmy.updateMatrix(); im.setMatrixAt(i, dmy.matrix); tmp.setHSL(0, 0, .8 + rnd() * .35); im.setColorAt(i, tmp); });
+      const p = key.split('_'), kind = +p[0], lod = +p[1], L = groups[key].sort((a, b) => a[6] - b[6]), gk = kind + '_' + lod;
+      const g = gcache[gk] || (gcache[gk] = mk(kind, lod)), mt = mcache[lod] || (mcache[lod] = hazeMat({ side: lod ? T.FrontSide : T.DoubleSide }));
+      const im = new T.InstancedMesh(g, mt, L.length), tri = (g.index ? g.index.count : g.attributes.position.count) / 3;
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
+      L.forEach((s, i) => { dmy.position.set(s[0], s[1] - .5, s[2]); dmy.rotation.set(0, s[4], 0); dmy.scale.set(s[3] * (.8 + rnd() * .4), s[3], s[3] * (.8 + rnd() * .4)); dmy.updateMatrix(); im.setMatrixAt(i, dmy.matrix); tmp.setHSL(0, 0, .8 + rnd() * .35); im.setColorAt(i, tmp); if (s[0] < x0) x0 = s[0]; if (s[0] > x1) x1 = s[0]; if (s[1] < y0) y0 = s[1]; if (s[1] + s[3] > y1) y1 = s[1] + s[3]; if (s[2] < z0) z0 = s[2]; if (s[2] > z1) z1 = s[2]; });
       im.frustumCulled = false; FARG.add(im); FT.tris += tri * L.length; FT.trees += L.length;
+      FCH.push({ im, n: L.length, tri, c: new T.Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), r: Math.hypot(x1 - x0, y1 - y0 + 4, z1 - z0) / 2 + 30 });
     });
   })();
 
