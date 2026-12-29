@@ -266,8 +266,8 @@
   const leafMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, metalness: 0, side: T.DoubleSide, map: LEAFTEX, alphaTest: .5, alphaToCoverage: true });
   /* copas translúcidas con trama cuando tapan al personaje (la cámara sigue en picado) */
   const CUT = { u: { value: new T.Vector4(.5, .5, 1e5, 0) }, res: { value: new T.Vector2(1920, 1080) } };
-  leafMat.onBeforeCompile = sh => {
-    sh.uniforms.uCut = CUT.u; sh.uniforms.uRes = CUT.res;
+  leafMat.onBeforeCompile = (sh, rend) => {
+    window.__skyHook(sh, rend); sh.uniforms.uCut = CUT.u; sh.uniforms.uRes = CUT.res;
     sh.fragmentShader = 'uniform vec4 uCut; uniform vec2 uRes;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n  { vec2 sc = gl_FragCoord.xy / uRes; vec2 dd = (sc - uCut.xy) * vec2(uRes.x / uRes.y, 1.0); float dl = length(dd); float th = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); float kk = smoothstep(uCut.w, uCut.w * .4, dl); if (vViewPosition.z + 0.9 < uCut.z && kk > th) discard; }');
   };
   /* los 30 árboles del juego: mismo sitio y colisión, ahora con geometría real (8 a 11 m) */
@@ -311,9 +311,9 @@
   const HZ = { col: { value: new T.Color('#d9f2ff') }, k: { value: 1 / 5200 } };
   function hazeMat(o) {
     const m = new T.MeshStandardMaterial(Object.assign({ vertexColors: true, roughness: 1, metalness: 0, fog: false }, o || {}));
-    m.onBeforeCompile = sh => {
-      sh.uniforms.uHaze = HZ.col; sh.uniforms.uHK = HZ.k;
-      sh.fragmentShader = 'uniform vec3 uHaze; uniform float uHK;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', 'gl_FragColor.rgb = mix(gl_FragColor.rgb, uHaze, clamp(1.0 - exp(-length(vViewPosition) * uHK), 0.0, 1.0));\n#include <dithering_fragment>');
+    m.onBeforeCompile = (sh, rend) => {
+      window.__skyHook(sh, rend); sh.uniforms.uHK = HZ.k;
+      sh.fragmentShader = '#include <bnis_sky>\nuniform float uHK;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', 'vec3 wd = normalize(-vViewPosition * mat3(viewMatrix)); float hz = clamp((1.0 - exp(-length(vViewPosition) * uHK)) * 1.05, 0.0, 1.0); gl_FragColor.rgb = mix(gl_FragColor.rgb, bnisFogCol(wd), hz);\n#include <dithering_fragment>');
     };
     return m;
   }
@@ -411,7 +411,7 @@
     const U = { tA: { value: tx }, uCol: { value: new T.Color('#ffffff') }, uSh: { value: new T.Color('#aebfd8') }, uHaze: HZ.col, uHK: HZ.k };
     const m = new T.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, fog: false,
       vertexShader: 'varying vec3 vW; varying float vD; void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xyz; vec4 mv = viewMatrix * wp; vD = length(mv.xyz); gl_Position = projectionMatrix * mv; }',
-      fragmentShader: 'uniform sampler2D tA; uniform vec3 uCol; uniform vec3 uSh; uniform vec3 uHaze; uniform float uHK; varying vec3 vW; varying float vD; void main(){ float a = texture2D(tA, vW.xz / 2700.0 + vec2(.13,.37)).r; float b = texture2D(tA, vW.xz / 7600.0 + vec2(.5,.2)).r; float c = a * .6 + b * .4; float al = smoothstep(.46, .7, c); vec3 col = mix(uSh, uCol, smoothstep(.4, .9, c)); float hz = clamp(1.0 - exp(-vD * uHK), 0.0, 1.0); col = mix(col, uHaze, hz * .75); gl_FragColor = vec4(col, al * (1.0 - hz * .35)); }' });
+      fragmentShader: '#include <bnis_sky>\nuniform sampler2D tA; uniform vec3 uCol; uniform vec3 uSh; uniform float uHK; varying vec3 vW; varying float vD; void main(){ float a = texture2D(tA, vW.xz / 2700.0 + vec2(.13,.37)).r; float b = texture2D(tA, vW.xz / 7600.0 + vec2(.5,.2)).r; float c = a * .6 + b * .4; float al = smoothstep(.46, .7, c); vec3 col = mix(uSh, uCol, smoothstep(.4, .9, c)); float hz = clamp(1.0 - exp(-vD * uHK), 0.0, 1.0); col = mix(col, bnisFogCol(normalize(vW - cameraPosition)), hz * .75); gl_FragColor = vec4(col, al * (1.0 - hz * .35)); }' });
     const g = new T.PlaneGeometry(2 * FAR.R, 2 * FAR.R, 1, 1); g.rotateX(-Math.PI / 2); const mesh = new T.Mesh(g, m); mesh.position.y = -415; mesh.frustumCulled = false; mesh.renderOrder = -1; FARG.add(mesh); return { U, mesh };
   })();
 

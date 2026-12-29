@@ -9,7 +9,7 @@ def session(fn, w=900, h=560, mobile=False, wait=3500):
         ctx.add_init_script('window.__allowAllChars=true'); pg = ctx.new_page(); errs=[]
         pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append('C:'+m.text) if m.type=='error' else None)
         pg.route('**/three.min.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body=three))
-        pg.goto('http://localhost:8765/test-dbg.html'); pg.wait_for_timeout(wait)
+        pg.goto('http://localhost:8765/'+__import__('os').environ.get('PAGE','test-dbg.html')); pg.wait_for_timeout(wait)
         pg.evaluate("document.getElementById('help')&&(document.getElementById('help').dataset.keep=1)")
         try: fn(pg, pg.evaluate)
         finally:

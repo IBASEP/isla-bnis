@@ -13,7 +13,7 @@
   { const W3x = WORLDS.carrera, sp = W3x.spawn, y = W3x.yaw; mkPortal(W3x, sp[0] - Math.sin(y) * 14, sp[2] - Math.cos(y) * 14, 'isla', 'Volver a la pista', '#8b7bff', '#1fe0ff', { yaw: y }); }
 
   /* ---------- cartel de versión en el cerro de "Mi historia" (se actualiza en cada entrega) ---------- */
-  const BNIS_VER = { v: '1.25', dias: 17, desde: '26 de noviembre de 2026', fecha: '12 dic 2026' };
+  const BNIS_VER = { v: '1.28', dias: 34, desde: '26 de noviembre de 2026', fecha: '29 dic 2026' };
   { const vs = WH.verSpot, px = vs.x, pz = vs.z;
     const gy = WH.ground(px, pz), g = new T.Group(); g.position.set(px, gy, pz); g.rotation.y = vs.yaw; g.scale.setScalar(.42); WH.grp.add(g);
     const tx = ctex(1024, 512, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = '#14213d'; rr(x, 4, 4, w - 8, h - 8, 54); x.fill(); x.fillStyle = '#ffd23f'; rr(x, 22, 22, w - 44, h - 44, 40); x.fill(); x.fillStyle = '#14213d'; x.textAlign = 'center'; x.textBaseline = 'middle';

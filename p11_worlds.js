@@ -18,7 +18,7 @@
     for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), z = pa.getZ(i), h = (o.hv || o.h)(x, z) + rim(Math.hypot(x, z)); pa.setY(i, h); o.col(c, x, z, h, Math.hypot(x, z)); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
     tg.setAttribute('color', new T.BufferAttribute(col, 3)); tg.computeVertexNormals();
     const tm = new T.Mesh(tg, new T.MeshToonMaterial({ vertexColors: true, gradientMap: grad })); tm.receiveShadow = true; grp.add(tm);
-    grp.add(skyDome(o.skyTop, o.skyBot)); WORLDS[id] = Wn; MW.push(Wn); return Wn;
+    WORLDS[id] = Wn; MW.push(Wn); return Wn;
   }
   function mkPortal(Wn, x, z, to, label, c1, c2, o) {
     o = o || {}; const po = makePortal(c1, c2, label), gp = Wn.grp || (Wn === W2 ? w2g : null); gp ? gp.add(po.g) : w1Extra.push(po.g);

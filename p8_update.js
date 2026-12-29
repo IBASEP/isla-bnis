@@ -87,7 +87,7 @@
     if (typeof updPortals === 'function') updPortals(t);
     [portalA, portalB].forEach((po, n) => { po.disc.rotation.z = t * (n ? -.9 : .9); po.ring.rotation.z = t * .5; po.orbs.forEach((o, i) => { const a = t * 1.3 + i / po.orbs.length * TAU; o.position.set(Math.cos(a) * 2.9, Math.sin(a) * 2.9, Math.sin(t * 2 + i) * .3); }); });
     /* sol sigue al jugador (sombras nítidas en cualquier lugar) */
-    sun.target.position.set(player.x, player.y, player.z); sun.position.copy(curTod.sp).add(sun.target.position);
+    sun.target.position.set(player.x, player.y, player.z); sun.position.copy(SUNSP).add(sun.target.position);
     /* indicaciones de la moto cerca del jugador */
     if (!hintsDone.bike && inW1 && !player.riding && Math.hypot(player.x - B.x, player.z - B.z) < 6 && Math.abs(player.y - B.y) < 3) { hintsDone.bike = 1; if (bikeOK()) toast('Una FZ150 amarilla. Acércate y pulsa E.'); else lockedBikeMsg(); }
   }

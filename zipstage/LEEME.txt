@@ -345,3 +345,14 @@ Paso 2 de realismo · medir y optimizar (rama realismo)
   - Al salir de un mundo se sueltan de la GPU sus geometrías y texturas (se vuelven a subir solas si regresas). Las figuras idénticas comparten una sola geometría.
   - No cambia controles, reglas, velocidades, escala ni colisiones.
   - Versión 1.27.
+
+Paso 3 de realismo · cielo en shader, luces y niebla desde el cielo, ACES y ambientes (rama realismo)
+  Solo reemplaza projects/portafolio/index.html.
+  - El fondo en degradado se reemplazó por una cúpula de cielo dibujada por shader: zenit, horizonte suave (sin línea dura), halo y disco de sol (o luna), y estrellas de noche que titilan. Se mantienen Día, Atardecer y Noche, y la transición entre ellos es más suave (2,4 s).
+  - El sol y el relleno salen de los colores del cielo: el sol toma un tono cálido del horizonte y las sombras se tiñen del azul del zenit. Al atardecer el sol baja y se tiñe de naranja.
+  - La niebla toma el color del cielo según la dirección en que se mira; la cordillera lejana, el mar de nubes y el bosque se funden con el horizonte sin dejar línea.
+  - Se activó ACES (curva por canal con un refuerzo leve de saturación) y la exposición se ajusta por ambiente, para que los colores toon ni se apaguen ni se quemen. Los carteles con textura y los bonus conservan su color de siempre.
+  - Cada mundo temático tiene su propio ambiente: Música (neón magenta y cian con estrellas), Bóveda (frío, azul acero y poca luz), Obra EDPs (polvo en el aire, luz beige y neblina cercana) y Jardín Botánico (luz de tarde dorada). El Motódromo y el Acortador siguen el ciclo Día/Atardecer/Noche.
+  - El cartel de versión del Jardín ahora dice 1.28.
+  - No cambia controles, reglas, velocidades, escala ni colisiones.
+  - Versión 1.28.

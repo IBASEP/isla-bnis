@@ -87,7 +87,7 @@
     const RS = seed => { let s = seed | 0 || 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
     const TM = c => new T.MeshToonMaterial({ color: c, gradientMap: grad });
     const cvTex = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); return t; };
-    function ensureBR() { if (br) return; br = new T.WebGLRenderer({ canvas: bcv, antialias: true }); br.outputEncoding = renderer.outputEncoding; br.toneMapping = renderer.toneMapping; br.toneMappingExposure = renderer.toneMappingExposure; }
+    function ensureBR() { if (br) return; br = new T.WebGLRenderer({ canvas: bcv, antialias: true }); br.outputEncoding = renderer.outputEncoding; br.toneMapping = T.NoToneMapping; br.toneMappingExposure = 1; }
     function sizeB() { if (!br) return; const dpr = Math.min(2, window.devicePixelRatio || 1); br.setPixelRatio(dpr); br.setSize(innerWidth, innerHeight, false); bCam.aspect = innerWidth / innerHeight; bCam.updateProjectionMatrix(); }
     addEventListener('resize', () => { if (C.bonusOn) sizeB(); });
     /* clon del personaje actual (con su aspecto y accesorios) */
