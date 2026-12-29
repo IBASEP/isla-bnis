@@ -132,8 +132,11 @@
     $('#spS', stP).textContent = list.length ? 'Pista ' + (MP.i % list.length + 1) + ' de ' + list.length + (d ? ' · ' + rhFmt(c) + ' / ' + rhFmt(d) : '') + (MP.st === 'play' ? '' : ' · en pausa') : 'Cargando…';
     $('#spBar', stP).style.width = (d ? Math.min(100, c / d * 100) : (MP.st === 'play' ? 100 : 0)) + '%';
     $('[data-a=tg]', stP).textContent = MP.st === 'play' ? '❚❚' : '▶';
-    const k = list.map(t => t.id + t.title + t.playable).join('|') + '#' + MP.i; if (k !== spKey) { spKey = k;
-      $('#spL', stP).innerHTML = list.map((t, i) => '<li class="' + (i === MP.i ? 'cur' : '') + '"><button type="button" class="spn" data-i="' + i + '">' + (i === MP.i ? '♪ ' : '') + esc(t.title) + '</button>' + (t.playable && t.id ? '<button type="button" class="spg" data-g="' + i + '">🎮 Jugar</button><button type="button" class="spr" data-r="' + i + '" aria-label="Récords">🏆</button>' : '<span class="spx">solo escuchar</span>') + '</li>').join(''); }
+    if (!document.getElementById('spdCss')) { const st = document.createElement('style'); st.id = 'spdCss'; st.textContent = '#stPlayer li .spn{display:flex;align-items:center;gap:8px}#stPlayer li .spt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#stPlayer li .spd{flex:none;font-weight:800;opacity:.75}'; document.head.appendChild(st); }
+    /* duración de cada canción: se lee de los metadatos del audio (sin descargar el archivo completo) */
+    list.forEach(t => { if (t.url && t.dur === undefined && !t.durReq) { t.durReq = 1; try { const a = new Audio(); a.preload = 'metadata'; a.addEventListener('loadedmetadata', () => { t.dur = isFinite(a.duration) ? a.duration : 0; spKey = ''; }); a.addEventListener('error', () => { if (t.dur === undefined) t.dur = 0; }); a.src = t.url; } catch (e) { t.dur = 0; } } });
+    const k = list.map(t => t.id + t.title + t.playable + (t.dur || '')).join('|') + '#' + MP.i; if (k !== spKey) { spKey = k;
+      $('#spL', stP).innerHTML = list.map((t, i) => '<li class="' + (i === MP.i ? 'cur' : '') + '"><button type="button" class="spn" data-i="' + i + '">' + '<span class="spt">' + (i === MP.i ? '♪ ' : '') + esc(t.title) + '</span>' + (t.dur ? '<small class="spd">' + rhFmt(t.dur) + '</small>' : '') + '</button>' + (t.playable && t.id ? '<button type="button" class="spg" data-g="' + i + '">🎮 Jugar</button><button type="button" class="spr" data-r="' + i + '" aria-label="Récords">🏆</button>' : '<span class="spx">solo escuchar</span>') + '</li>').join(''); }
   }
   stP.addEventListener('click', async e => {
     const a = e.target.closest('[data-a]'), n = e.target.closest('[data-i]'), g = e.target.closest('[data-g]'), r = e.target.closest('[data-r]'), p = e.target.closest('#spP');
@@ -148,7 +151,7 @@
   async function rhRecords(i) {
     const list = await mpLoad(), tr = list[i]; if (!tr || !tr.id) return; if (modalOpen) return;
     const best = lsGet(rhBestKey(tr), 0);
-    openModal('<span class="tag">Récords</span><h2>' + esc(tr.title) + '</h2><p class="sub">Tu mejor marca aquí: <b>' + best + ' pts</b></p><div id="rhBd"><p class="sub">Cargando…</p></div><div class="mrow"><button class="btn pri" id="rhPlay" type="button" data-focus>🎮 Jugar</button><button class="btn" id="rhBack" type="button">Cerrar</button></div>', r => {
+    openModal('<span class="tag">Récords</span><h2>' + esc(tr.title) + '</h2><p class="sub">' + (tr.dur ? 'Duración: <b>' + rhFmt(tr.dur) + '</b> · ' : '') + 'Tu mejor marca aquí: <b>' + best + ' pts</b></p><div id="rhBd"><p class="sub">Cargando…</p></div><div class="mrow"><button class="btn pri" id="rhPlay" type="button" data-focus>🎮 Jugar</button><button class="btn" id="rhBack" type="button">Cerrar</button></div>', r => {
       $('#rhBack', r).addEventListener('click', closeModal); $('#rhPlay', r).addEventListener('click', () => { closeModal(); rhStart(i); });
       rhBoard(tr).then(items => { const d = $('#rhBd', r); if (d) d.innerHTML = rhBoardHTML(items, lsGet('isla-pname', '')); });
     });

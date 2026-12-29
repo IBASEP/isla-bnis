@@ -87,7 +87,7 @@
       hero.scale.setScalar(HS); hero.position.set(player.x + sx, player.y + 1.14 - .44 * HS, player.z + sz); hero.rotation.y = player.yaw; return;
     }
     if (player.sliding) { const q = slidePos(SL.s); body.position.set(0, -.3, 0); body.rotation.x = -.12; body.rotation.z = 0; legL.rotation.x = legR.rotation.x = -1.45; legL.scale.y = legR.scale.y = armL.scale.y = armR.scale.y = 1; armL.rotation.x = armR.rotation.x = -.9 + Math.sin(t * 7) * .2; hero.scale.setScalar(CSC); hero.position.set(player.x, player.y, player.z); hero.rotation.y = player.yaw; return; }
-    hero.scale.setScalar(CSC); body.rotation.x = 0; legL.scale.y = legR.scale.y = armL.scale.y = armR.scale.y = 1; body.position.x = 0; body.position.z = 0;
+    hero.scale.setScalar(CSC * (window.GK || 1)); body.rotation.x = 0; legL.scale.y = legR.scale.y = armL.scale.y = armR.scale.y = 1; body.position.x = 0; body.position.z = 0;
     if (B.world === W) { B.L.rotation.z = 0; B.g.visible = true; } else B.g.visible = false;
     const a = Math.min(1, player.sp / 5), s = Math.sin(player.ph * 2.4), rn = clamp((player.sp - 8.4) / 2.6, 0, 1);
     if (player.air) {
@@ -108,8 +108,8 @@
     const small = innerWidth <= 720;
     if (fz) { tx += (fz.x - player.x) * .4 * cam.f; tz += (fz.z - player.z) * .4 * cam.f; if (!small) { tx += Math.cos(cam.yaw) * 3.4 * cam.f; tz -= Math.sin(cam.yaw) * 3.4 * cam.f; } else { tx += Math.sin(cam.yaw) * 5.5 * cam.f; tz += Math.cos(cam.yaw) * 5.5 * cam.f; } }
     cam.px += (tx - cam.px) * k; cam.pz += (tz - cam.pz) * k;
-    const sp0 = player.riding ? 1 + Math.min(.3, Math.abs(bike.speed) / 90) : 1;
-    const asp = camera.aspect, d = (asp < .8 ? 25 : asp < 1.2 ? 20 : 17) * cam.zoom * sp0 * (1 + .22 * cam.f) * (small ? 1 + .15 * cam.f : 1), pt = cam.pitch + .08 * cam.f, cp = Math.cos(pt), sp = Math.sin(pt), ly = cam.py + 1.1 + 2.2 * cam.f;
+    const sp0 = (player.riding ? 1 + Math.min(.3, Math.abs(bike.speed) / 90) : 1) * (1 + ((window.GK || 1) - 1) * .3);
+    const asp = camera.aspect, d = (asp < .8 ? 25 : asp < 1.2 ? 20 : 17) * cam.zoom * sp0 * (1 + .22 * cam.f) * (small ? 1 + .15 * cam.f : 1), pt = cam.pitch + .08 * cam.f, cp = Math.cos(pt), sp = Math.sin(pt), ly = cam.py + 1.1 + 2.2 * cam.f + ((window.GK || 1) - 1) * .5;
     camera.position.set(cam.px + Math.sin(cam.yaw) * cp * d, ly + sp * d, cam.pz + Math.cos(cam.yaw) * cp * d);
     if (W.camFix) W.camFix(cam.px, ly, cam.pz);
     camera.lookAt(cam.px, ly, cam.pz);

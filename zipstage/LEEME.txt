@@ -320,3 +320,18 @@ Ronda P9 · Jardín Botánico, portales reordenados, camino del parkour y gruño
   - Valle: solo la plaza central es zona segura; los gruñones pueden andar por todo el resto, incluso dentro de las casetas en las que se puede entrar (y salen por la puerta).
   - Nuevo gruñón negro «Travieso» (cejas de pillo, sonrisa chueca): corre 1,5 veces más rápido que el azul, rebota en los trampolines y puede subirse a los edificios para bajar después a perseguirte.
   - Versión 1.25.
+
+Ronda P10 · correcciones del valle, porotera, bonus y mapa grande
+  Solo reemplaza projects/portafolio/index.html.
+  - Valle: los gruñones se reparten mejor (se separan entre sí y se acercan por distintos lados en vez de hacer fila). Los negros ya no se quedan en las azoteas: tras unos segundos bajan solos.
+  - Valle: los gruñones ahora suben por las rampas naranjas y, arriba, pueden lanzarse al abismo (cuentan como derrotados) o devolverse.
+  - GPS: al hacer clic en el mapa pequeño el juego se pausa y se abre el mapa completo de la ciudad. Con la ayuda del GPS, los bonus se marcan en el borde del mapa con aros, igual que las piezas de la porotera.
+  - Secreto del valle: ahora funciona en cualquier rascacielos con luz roja, no solo en el más alto.
+  - Porotera: botella completa; clic izquierdo dispara mientras el derecho apunta; en la animación de espera el poroto vuelve a caer en la cabeza.
+  - Deadpool: las dos katanas van en X en la espalda y adelante queda una sola correa.
+  - Bonus del topo: el personaje que sale es el actual (antes podía verse como el alienígena rojo). Modo gigante: crece suave 5 veces y la cámara se aleja con él; ya no cubre la pantalla con un halo.
+  - Bonus del valle (caída y subida): cámara un 15 % más lejos y velocidad vertical un 8 % mayor. En la caída las púas son más grandes y apuntan hacia arriba; en la subida bloquean el paso yunques en vez de nubes.
+  - Camino de ayuda del parkour: cada pastelón es suelo completo (antes había huecos entre ellos, sobre todo al final) y tiene barandas a ambos lados.
+  - Música: cada canción muestra su duración en la lista y en la ventana de récords.
+  - Versión 1.26.
+
