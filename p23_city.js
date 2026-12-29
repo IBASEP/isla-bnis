@@ -182,7 +182,7 @@
         const t2 = addBld({ x0: cx - mw, x1: cx + mw, z0: cz - mw, z1: cz + mw, h: 36, y0: 12, tint: gl, roof: roofC });
         const t3 = addBld({ x0: cx - tw, x1: cx + tw, z0: cz - tw, z1: cz + tw, h: top, y0: 36, tint: gl, roof: roofC });
         /* los pisos intermedios son sólidos desde 0: colisión ya cubre desde el suelo */
-        gBox(BL, cx - .35, cx + .35, top, top + 12, cz - .35, cz + .35, '#c9ced8', 0, '#c9ced8', false); WALLS.push({ x0: cx - .35, x1: cx + .35, z0: cz - .35, z1: cz + .35, top: top + 12 }); gBox(GL, cx - .5, cx + .5, top + 12, top + 13, cz - .5, cz + .5, '#ff4a4a', 0, '#ff4a4a', false); furn(cx - .6, cx + .6, top + 13, cz - .6, cz + .6); if (!CITY.EGG || top > CITY.EGG.top) CITY.EGG = { x: cx, z: cz, top, y: top + 13 };
+        gBox(BL, cx - .35, cx + .35, top, top + 12, cz - .35, cz + .35, '#c9ced8', 0, '#c9ced8', false); WALLS.push({ x0: cx - .35, x1: cx + .35, z0: cz - .35, z1: cz + .35, top: top + 12 }); gBox(GL, cx - .5, cx + .5, top + 12, top + 13, cz - .5, cz + .5, '#ff4a4a', 0, '#ff4a4a', false); furn(cx - .6, cx + .6, top + 13, cz - .6, cz + .6); (CITY.EGGS = CITY.EGGS || []).push({ x: cx, z: cz, top, y: top + 13 }); if (!CITY.EGG || top > CITY.EGG.top) CITY.EGG = { x: cx, z: cz, top, y: top + 13 };
         CITY.TOWERS = CITY.TOWERS || []; CITY.TOWERS.push({ x: cx, z: cz, top });
         /* pads en cadena: calle -> podio -> nivel 2 -> azotea */
         const side = pod.door === '+z' ? '-z' : pod.door === '-z' ? '+z' : '+z'; const sx_ = side === '+z' ? 1 : -1;

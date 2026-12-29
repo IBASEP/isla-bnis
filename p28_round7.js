@@ -35,12 +35,12 @@
     });
     C.PUD = PUD;
     /* secreto de la antena: 5 saltos seguidos sobre la luz roja del rascacielos más alto revelan en el GPS las hojas y los objetos de los bonus */
-    C.radarX = C.radarX || []; C.radarX.push(dot => { if (!BON.gps) return; W2.coins.forEach(c => { if (!c.got) dot(c.x, c.z, '#ffffff', 2.2); });
-      const sp = PUD.find(q => q.special); if (sp) dot(sp.x, sp.z, '#59c2f5', 3.4); const pp = PURP.find(q => q.special2); if (pp) dot(pp.x, pp.z, '#b04bff', 3.4); const bm = C.cre.find(q => q.bonus && q.state === 'on'); if (bm) dot(bm.x, bm.z, '#2b3d99', 3.4); });
+    C.radarX = C.radarX || []; C.radarX.push((dot, edge) => { if (!BON.gps) return; W2.coins.forEach(c => { if (!c.got) dot(c.x, c.z, '#ffffff', 2.2); });
+      const sp = PUD.find(q => q.special); if (sp) edge(sp.x, sp.z, '#59c2f5'); const pp = PURP.find(q => q.special2); if (pp) edge(pp.x, pp.z, '#b04bff'); const bm = C.cre.find(q => q.bonus && q.state === 'on'); if (bm) edge(bm.x, bm.z, '#2b3d99'); });
     const EGGS = { n: 0, t: 0 };
     W2.tick.push((t, dt) => { if (BON.gps || !C.EGG || modalOpen || C.bonusOn) return; EGGS.t -= dt; if (EGGS.t <= 0) EGGS.n = 0;
-      if (eggPrevAir && !player.air && !player.riding && Math.hypot(player.x - C.EGG.x, player.z - C.EGG.z) < .85 && player.y > C.EGG.y - .6) { EGGS.n++; EGGS.t = 9; if (window.S6) S6.pick && S6.pick(); burst(V(C.EGG.x, C.EGG.y + .5, C.EGG.z), 8 + EGGS.n * 4, 4);
-        if (EGGS.n >= 5) { BON.gps = 1; saveBon(); try { suitFanfare(); } catch (e) {} burst(V(C.EGG.x, C.EGG.y + 1, C.EGG.z), 50, 9); toastL('★ ¡Secreto descubierto! Tu GPS ahora muestra las hojas y los objetos de los bonus', 7000); } }
+      const eg = eggPrevAir && !player.air && !player.riding && (C.EGGS || [C.EGG]).find(E => Math.hypot(player.x - E.x, player.z - E.z) < .95 && player.y > E.y - .6 && player.y < E.y + 1.5); if (eg) { EGGS.n++; EGGS.t = 9; if (window.S6) S6.pick && S6.pick(); burst(V(eg.x, eg.y + .5, eg.z), 8 + EGGS.n * 4, 4);
+        if (EGGS.n >= 5) { BON.gps = 1; saveBon(); try { suitFanfare(); } catch (e) {} burst(V(eg.x, eg.y + 1, eg.z), 50, 9); toastL('★ ¡Secreto descubierto! Tu GPS ahora muestra las hojas y los objetos de los bonus', 7000); } }
       eggPrevAir = player.air; });
     let eggPrevAir = false;
     /* ---------- 5 trampolines morados (uno lleva al bonus 2 si caes sobre él desde muy alto) ---------- */
@@ -117,11 +117,24 @@
       const back = new T.Mesh(new T.PlaneGeometry(60, len + 140), new T.MeshBasicMaterial({ map: bt })); back.position.set(0, up ? len / 2 : -len / 2, -5); root.add(back);
       /* muros laterales */
       const wm = TM(up ? '#6a62c9' : '#4a4590'); [-1, 1].forEach(sd => { const w = new T.Mesh(new T.BoxGeometry(5, len + 140, 6), wm); w.position.set(sd * (9.6 + 2.5), up ? len / 2 : -len / 2, 0); root.add(w); });
-      const rock = TM(up ? '#5b4aa8' : '#5a5594'), spk = TM(up ? '#ffd23f' : '#e9edf8'), cloud = TM('#ffffff');
+      const rock = TM(up ? '#5b4aa8' : '#5a5594'), spk = TM(up ? '#ffd23f' : '#e9edf8'), cloud = TM('#ffffff'); const anvD = TM('#2f3342'), anvM = TM('#454b5f'), anvL = TM('#6a7189');
       sh.rows.forEach(r => { if (!r.obs) return; const g = new T.Group(); g.position.y = Y(r.y); root.add(g); r.grp = g; const hh = r.h * SS, gl = X(r.g - sh.G / 2), gr = X(r.g + sh.G / 2);
-        [[-1, -30, gl], [1, gr, 30]].forEach(([sd, x0, x1]) => { const b = new T.Mesh(new T.BoxGeometry(x1 - x0, hh, 3.2), rock); b.position.set((x0 + x1) / 2, 0, 0); g.add(b);
-          if (up) { for (let k = 0; k < 4; k++) { const c = new T.Mesh(new T.SphereGeometry(hh * .62, 10, 8), new T.MeshToonMaterial({ color: '#7d6fe0', gradientMap: grad })); c.position.set(sd < 0 ? x1 - k * .9 - .4 : x0 + k * .9 + .4, (k % 2 ? .35 : -.35), 0); g.add(c); } }
-          const n = Math.max(3, Math.round(hh / .85)); for (let k = 0; k < n; k++) { const c = new T.Mesh(new T.ConeGeometry(.36, .75, 6), spk); c.rotation.z = sd < 0 ? -Math.PI / 2 : Math.PI / 2; c.position.set(sd < 0 ? x1 + .1 : x0 - .1, -hh / 2 + (k + .5) * hh / n, 0); g.add(c); } }); });
+        [[-1, -30, gl], [1, gr, 30]].forEach(([sd, x0, x1]) => {
+          const vx0 = Math.max(x0, -9.7), vx1 = Math.min(x1, 9.7);
+          if (up) {
+            /* subida: yunques (no nubes) tapando el paso, uno al lado del otro hasta el muro */
+            const wA = hh * 1.3, nA = Math.max(1, Math.ceil((vx1 - vx0) / wA)), wd = (vx1 - vx0) / nA;
+            for (let k = 0; k < nA; k++) { const a = new T.Group(), cx = vx0 + (k + .5) * wd; a.position.set(cx, 0, 0); g.add(a);
+              const bs = new T.Mesh(new T.BoxGeometry(wd * .78, hh * .2, 2.6), anvD); bs.position.y = -hh * .4; a.add(bs);
+              const fo = new T.Mesh(new T.BoxGeometry(wd * .5, hh * .12, 2.2), anvD); fo.position.y = -hh * .26; a.add(fo);
+              const wa = new T.Mesh(new T.BoxGeometry(wd * .3, hh * .3, 1.9), anvM); wa.position.y = -hh * .05; a.add(wa);
+              const tp = new T.Mesh(new T.BoxGeometry(wd * .98, hh * .38, 3.0), anvL); tp.position.y = hh * .3; a.add(tp);
+              const hn = new T.Mesh(new T.ConeGeometry(hh * .19, wd * .32, 10), anvL); hn.rotation.z = sd < 0 ? -Math.PI / 2 : Math.PI / 2; hn.position.set(sd < 0 ? wd * .5 + wd * .1 : -wd * .5 - wd * .1, hh * .33, 0); a.add(hn); }
+          } else {
+            const b = new T.Mesh(new T.BoxGeometry(x1 - x0, hh, 3.2), rock); b.position.set((x0 + x1) / 2, 0, 0); g.add(b);
+            /* caída libre: púas grandes mirando hacia arriba, sobre cada bloque */
+            const n = Math.max(2, Math.round((vx1 - vx0) / 1.6)); for (let k = 0; k < n; k++) { const c = new T.Mesh(new T.ConeGeometry(.72, 1.8, 7), spk); c.position.set(vx0 + (k + .5) * (vx1 - vx0) / n, hh / 2 + .9, 0); g.add(c); }
+          } }); });
       /* estrellas */
       B.stl.forEach(s => { s.m = mkStar('#ffd23f', '#ffaa00', 1.15); s.m.position.set(X(s.x), Y(s.y), 0); root.add(s.m); });
       B.bigM = mkStar('#ffffff', '#ffffff', 3.2); B.bigM.position.set(X(B.big.x), Y(B.big.y), 0); root.add(B.bigM); { const gl = new T.Sprite(new T.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, fog: false })); gl.scale.set(15, 15, 1); gl.position.set(0, 0, -.6); B.bigM.add(gl); B.bigM.userData.gl = gl; }
@@ -133,7 +146,7 @@
       B.camY = Y(0); B.up = up;
     }
     function camShaft(dt) {
-      const up = B.up, asp = innerWidth / innerHeight, dist = Math.max(17, 24 / (2 * Math.tan(25 * Math.PI / 180) * asp)), Yh = (up ? 1 : -1) * B.y * SS; const ty = Yh + (up ? 4.5 : -4.5) * Math.min(1.6, dist / 17);
+      const up = B.up, asp = innerWidth / innerHeight, dist = Math.max(17, 24 / (2 * Math.tan(25 * Math.PI / 180) * asp)) * 1.15, Yh = (up ? 1 : -1) * B.y * SS; const ty = Yh + (up ? 4.5 : -4.5) * Math.min(1.6, dist / 17);
       B.camY += (ty - B.camY) * Math.min(1, dt * 6); bCam.position.set(0, B.camY, dist); bCam.lookAt(0, B.camY, 0);
     }
     function startBonus(n) {
@@ -147,14 +160,14 @@
     }
     function activate() {
       const n = B.n; B.act = true;
-      if (n === 1 || n === 2) { B.sh = genShaft(n === 2); B.stl = B.sh.stars; B.big = { x: B.sh.rows[B.sh.rows.length - 1].g, y: B.sh.LEN - 40 }; B.sp = n === 1 ? 232 : 214; buildShaft(n === 2); camShaft(1); }
+      if (n === 1 || n === 2) { B.sh = genShaft(n === 2); B.stl = B.sh.stars; B.big = { x: B.sh.rows[B.sh.rows.length - 1].g, y: B.sh.LEN - 40 }; B.sp = (n === 1 ? 232 : 214) * 1.08; buildShaft(n === 2); camShaft(1); }
       else { initMole(); buildMole(); wrap.classList.add('m3'); }
       hudSet(); msgB.textContent = n === 3 ? '¡BONUS 3!' : n === 2 ? '¡BONUS 2!' : '¡BONUS 1!'; B.mt = 1.3; B.intro = 1.6;
     }
     C.getBRoot = () => bRoot;
     function hudSet() {
       if (!B) return; if (B.n === 3) hudB.innerHTML = 'BONUS 3 · Aplasta a los gruñones (no a tus amigos)<small>Golpeados ' + B.score + ' / 20 · Amigos golpeados ' + B.ally + ' / 3 · ' + Math.max(0, Math.ceil(B.time)) + ' s</small>';
-      else hudB.innerHTML = 'BONUS ' + B.n + ' · ★ ' + B.stars + ' / 20<small>' + (B.n === 1 ? 'Cae esquivando los pinchos y llega a la estrella blanca gigante' : 'Sube esquivando las nubes de pinchos hasta la estrella blanca gigante') + ' · ← → o arrastra</small>';
+      else hudB.innerHTML = 'BONUS ' + B.n + ' · ★ ' + B.stars + ' / 20<small>' + (B.n === 1 ? 'Cae esquivando las púas y llega a la estrella blanca gigante' : 'Sube esquivando los yunques hasta la estrella blanca gigante') + ' · ← → o arrastra</small>';
     }
     /* entrada: teclado, joystick o arrastre */
     let dragging = false;
@@ -178,7 +191,7 @@
       if (B.tx !== null && B.tx !== undefined) { const asp = innerWidth / innerHeight, dist = bCam.position.z, half = dist * Math.tan(25 * Math.PI / 180) * asp, wx = 180 + ((B.tx / innerWidth) * 2 - 1) * half / SS; ax = clamp((wx - B.x) / 30, -1, 1); }
       B.vx += (ax * 235 - B.vx) * Math.min(1, dt * 10); B.x = clamp(B.x + B.vx * dt, 18, 342); B.y += B.sp * dt;
       B.stl.forEach(s => { if (!s.got && Math.hypot(s.x - B.x, s.y - B.y) < 34) { s.got = true; s.pop = .25; B.stars++; if (window.S6) S6.pick && S6.pick(); hudSet(); } });
-      sh.rows.forEach(r => { if (!r.obs) return; const gx = r.g + (r.mv ? Math.sin(B.t * 1.8 + r.ph) * 38 : 0), top = r.y - r.h / 2 - 8, bot = r.y + r.h / 2 + 8; if (B.y > top && B.y < bot) { if (B.x - 14 < gx - sh.G / 2 + 8 || B.x + 14 > gx + sh.G / 2 - 8) endBonus(false, '¡Los pinchos! No llegaste a la estrella'); } });
+      sh.rows.forEach(r => { if (!r.obs) return; const gx = r.g + (r.mv ? Math.sin(B.t * 1.8 + r.ph) * 38 : 0), top = r.y - r.h / 2 - 8 - (B.up ? 0 : 34), bot = r.y + r.h / 2 + 8; if (B.y > top && B.y < bot) { if (B.x - 14 < gx - sh.G / 2 + 8 || B.x + 14 > gx + sh.G / 2 - 8) endBonus(false, B.up ? '¡Un yunque! No llegaste a la estrella' : '¡Las púas! No llegaste a la estrella'); } });
       if (!B.done && Math.hypot(B.big.x - B.x, B.big.y - B.y) < 52) { B.win = true; B.done = true; B.end = 1.6; msgB.textContent = '¡ESTRELLA GIGANTE!'; B.mt = 2; if (window.S6) S6.craft && S6.craft(); }
       if (!B.done && B.y > sh.LEN + 60) endBonus(false, 'Te pasaste la estrella');
     }
@@ -194,7 +207,7 @@
     }
     /* --- bonus 3: golpea al topo (con los gruñones, el personaje y las mascotas originales) --- */
     const MOLE = { cols: 4, rows: 3, dx: 4.6, dz: 4.2, R: 1.3 };
-    function initMole() { B.time = 30; B.score = 0; B.ally = 0; B.holes = []; for (let r = 0; r < MOLE.rows; r++) for (let c = 0; c < MOLE.cols; c++) B.holes.push({ c, r, k: -1, t: 0, st: 'idle', cd: .5 + Math.random() * 1.2, hit: 0, ent: null, x: (c - (MOLE.cols - 1) / 2) * MOLE.dx, z: (r - (MOLE.rows - 1) / 2) * MOLE.dz }); }
+    function initMole() { if (entPool[5]) { entPool[5].forEach(e => { if (e.g.parent) e.g.parent.remove(e.g); }); delete entPool[5]; } B.time = 30; B.score = 0; B.ally = 0; B.holes = []; for (let r = 0; r < MOLE.rows; r++) for (let c = 0; c < MOLE.cols; c++) B.holes.push({ c, r, k: -1, t: 0, st: 'idle', cd: .5 + Math.random() * 1.2, hit: 0, ent: null, x: (c - (MOLE.cols - 1) / 2) * MOLE.dx, z: (r - (MOLE.rows - 1) / 2) * MOLE.dz }); }
     const KIDS = [{ n: 'Azul', ally: false }, { n: 'Verde', ally: false }, { n: 'Rojo', ally: false }, { n: 'Amarillo', ally: false }, { n: 'Morado', ally: false }, { n: 'Yo', ally: true, who: 'hero' }, { n: 'Mostaza', ally: true, who: 'dog' }, { n: 'Shushu', ally: true, who: 'cat' }, { n: 'Chispa', ally: true, who: 'spark' }];
     const labTex = cvTex(256, 64, (x, w, h) => { x.font = '800 40px system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 8; x.strokeStyle = '#14213d'; x.strokeText('AMIGO', w / 2, h / 2); x.fillStyle = '#7dffb0'; x.fillText('AMIGO', w / 2, h / 2); });
     const entPool = {};

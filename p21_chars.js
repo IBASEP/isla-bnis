@@ -32,7 +32,10 @@
     [th, th2].forEach(gm => { const m = new T.Mesh(gm, bm); m.position.y = .78; g.add(m); });
     const bt = cyl(.425, .43, .09, '#16171c', g, 0, .44, 0, 18); bx(.1, .08, .02, '#c8a24a', g, 0, .44, .435);
     [-1, 1].forEach(s => { bx(.1, .12, .08, '#2a2b33', g, s * .3, .42, .28, 0, s * -.5, 0); });
-    const st = bx(.07, .95, .02, '#16171c', g, 0, .86, .37, 0, 0, .5); st.rotation.x = -.12; const st2 = bx(.07, .95, .02, '#16171c', g, 0, .86, .37, 0, 0, -.5); st2.rotation.x = -.12;
+    /* delante: una sola correa en diagonal; atrás: las dos katanas en X (vaina negra con empuñadura sobre los hombros) */
+    const st = bx(.07, .95, .02, '#16171c', g, 0, .86, .37, 0, 0, .5); st.rotation.x = -.12;
+    const kb1 = bx(.075, 1.0, .05, '#16171c', g, 0, .86, -.37, 0, 0, .5); kb1.rotation.x = .1; const kb2 = bx(.075, 1.0, .05, '#16171c', g, 0, .86, -.37, 0, 0, -.5); kb2.rotation.x = .1;
+    [-1, 1].forEach(s => { bx(.09, .035, .06, '#c8a24a', g, s * .2, 1.28, -.37, 0, 0, s * -.5); });
     [-1, 1].forEach(s => { const h = cyl(.025, .025, .34, '#16171c', g, s * .24, 1.48, -.36, 6); h.rotation.set(0, 0, s * -.35); cyl(.04, .04, .02, '#c8a24a', g, s * .19, 1.31, -.36, 8).rotation.z = s * -.35; }); }
   ext.bootsB = [legL, legR].map(l => { const c = cyl(.14, .15, .3, '#16171c', l, 0, -.28, 0, 10); c.visible = false; return c; });
 

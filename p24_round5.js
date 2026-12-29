@@ -61,8 +61,18 @@
         mesh(new T.BoxGeometry(L, .44, 3.9), dirt, seg, 0, -.22, 0);
         [-1.82, 1.82].forEach(zz => mesh(new T.BoxGeometry(L, .2, .26), '#ffffff', seg, 0, .04, zz).castShadow = false);
         if (i % 3 === 1) mesh(new T.BoxGeometry(1.1, .05, .22), '#fff6c9', seg, 0, .02, 0).castShadow = false;
+        /* barandas a ambos lados (menos en la entrada y en el tramo final hacia la moto) */
+        const rails = i >= 3 && i < n - 3;
+        if (rails) { [-1.86, 1.86].forEach(zz => { mesh(new T.BoxGeometry(L - .1, .08, .08), '#ffffff', seg, 0, 1.02, zz); mesh(new T.BoxGeometry(L - .1, .06, .06), '#ffffff', seg, 0, .56, zz);
+            [-Lh / 2, Lh / 2].concat(Lh > 3.8 ? [0] : []).forEach(xx => mesh(new T.CylinderGeometry(.06, .06, 1.06, 8), '#ff8a3d', seg, xx, .5, zz)); }); }
+        /* el pastelón entero es suelo: una plataforma inclinada por tramo (antes eran círculos con huecos entre ellos) */
+        const ux = dx / Lh, uz = dz / Lh, top0 = q.top, sl = dy / Lh;
+        const sp = mkPlat({ x: q.x + dx / 2, z: q.z + dz / 2, r: Lh / 2 + 1, top: top0, mesh: g, safe: true, hit: (px, pz) => { const rx = px - q.x, rz = pz - q.z, a = rx * ux + rz * uz, b = -rx * uz + rz * ux; if (a < -.25 || a > Lh + .25 || Math.abs(b) > 1.95) return false; sp.lh = top0 + sl * clamp(a, 0, Lh); return true; } });
+        sp.hz = true; sp.lh = top0; sp.help = true;
+        if (rails) { const yt = Math.max(q.top, nx.top) + 1.05, m = Math.max(2, Math.round(Lh / .7)); for (let k = 0; k <= m; k++) { const u = k / m, cx = q.x + dx * u, cz = q.z + dz * u; [-1, 1].forEach(sd => { W1.circles.push({ x: cx - uz * 1.88 * sd, z: cz + ux * 1.88 * sd, r: .26, yt, rail: 1 }); }); } }
       }
-      w1Extra.push(g); const p = mkPlat({ x: q.x, z: q.z, r: last ? 2.6 : 2.05, top: q.top, mesh: g, safe: true }); p.help = true;
+      w1Extra.push(g);
+      if (last) { const pl = mkPlat({ x: q.x, z: q.z, r: 2.6, top: q.top, mesh: g, safe: true }); pl.help = true; }
     }
     PKH.on = true; lsSet('isla-pk-help', 1); pkBtn.hidden = true; toastL('¡Listo! Apareció un caminito amarillo que acompaña a las plataformas y sube directo hasta la moto.', 5200);
   }

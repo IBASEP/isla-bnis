@@ -18,7 +18,7 @@
     /* ---------- proyectiles ---------- */
     const gTom = new T.SphereGeometry(.26, 12, 9), gStem = new T.ConeGeometry(.1, .12, 5), gBean = new T.SphereGeometry(.11, 8, 6);
     const mTom = mat('#ff3b30'), mStem = mat('#2fa84f'), mBean = mat('#9a5a2d');
-    const prj = []; for (let i = 0; i < 20; i++) { const g = new T.Group(), a = new T.Mesh(gTom, mTom), b = new T.Mesh(gStem, mStem), c2 = new T.Mesh(gBean, mBean); b.position.y = .26; c2.scale.set(1, .85, 1.35); g.add(a, b, c2); g.visible = false; cg.add(g); prj.push({ g, a, b, c2, on: false, kind: 'tomato', x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, grav: 12, life: 0 }); }
+    const prj = []; CITY.prj = prj; for (let i = 0; i < 20; i++) { const g = new T.Group(), a = new T.Mesh(gTom, mTom), b = new T.Mesh(gStem, mStem), c2 = new T.Mesh(gBean, mBean); b.position.y = .26; c2.scale.set(1, .85, 1.35); g.add(a, b, c2); g.visible = false; cg.add(g); prj.push({ g, a, b, c2, on: false, kind: 'tomato', x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, grav: 12, life: 0 }); }
     C.TG = [];   /* blancos del juego de tomates (los rellena la misión) */
     const lane = { z0: -36, px: 0 };
     const inBld = (x, y, z) => { const B = C.BLD; for (let i = 0; i < B.length; i++) { const b = B[i]; if (x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1 && y < b.h) return true; } return false; };
@@ -147,11 +147,13 @@
     const holdRoot = new T.Group(); holdRoot.position.set(0, 1.0, 0); holdRoot.visible = false; armL.parent.add(holdRoot);
     const hBal = new T.Group(), hKnot = new T.Mesh(new T.SphereGeometry(.035, 8, 6), mat('#ff8a3d')), hBeans = [];
     { const glass = new T.MeshToonMaterial({ color: '#8fd3ff', transparent: true, opacity: .7, side: T.DoubleSide, gradientMap: grad });
-      const bo = new T.Mesh(new T.CylinderGeometry(.1, .1, .34, 14, 1, true), glass); bo.rotation.x = Math.PI / 2; bo.position.set(.03, 0, .55); holdRoot.add(bo);
-      const ne = new T.Mesh(new T.CylinderGeometry(.045, .1, .15, 12, 1, true), glass); ne.rotation.x = Math.PI / 2; ne.position.set(.03, 0, .79); holdRoot.add(ne);
-      const cap = new T.Mesh(new T.CylinderGeometry(.052, .052, .04, 10), mat('#e8374a')); cap.rotation.x = Math.PI / 2; cap.position.set(.03, 0, .885); holdRoot.add(cap);
-      const lab = new T.Mesh(new T.CylinderGeometry(.103, .103, .1, 14, 1, true), new T.MeshToonMaterial({ color: '#3aa66a', gradientMap: grad, side: T.DoubleSide })); lab.rotation.x = Math.PI / 2; lab.position.set(.03, 0, .52); holdRoot.add(lab);
-      for (let i = 0; i < 4; i++) { const b = new T.Mesh(gBean, mBean); b.scale.setScalar(.55); b.position.set(.03 + (i % 2 - .5) * .06, -.05 + (i > 1 ? .05 : 0), .5 + (i % 3) * .05); holdRoot.add(b); hBeans.push(b); }
+      /* botella completa: base redondeada, cuerpo, hombro, cuello con aro y tapa (de atrás hacia adelante sobre el eje z) */
+      { const pr = [[0, 0], [.055, .004], [.092, .022], [.1, .06], [.1, .38], [.094, .44], [.075, .5], [.052, .56], [.045, .6], [.045, .66], [.0, .66]].map(q => new T.Vector2(q[0], q[1]));
+        const bo = new T.Mesh(new T.LatheGeometry(pr, 18), glass); bo.rotation.x = Math.PI / 2; bo.position.set(.03, 0, .38); holdRoot.add(bo);
+        const ring = new T.Mesh(new T.CylinderGeometry(.058, .058, .016, 14), glass); ring.rotation.x = Math.PI / 2; ring.position.set(.03, 0, .38 + .62); holdRoot.add(ring); }
+      const cap = new T.Mesh(new T.CylinderGeometry(.052, .052, .05, 12), mat('#e8374a')); cap.rotation.x = Math.PI / 2; cap.position.set(.03, 0, .38 + .685); holdRoot.add(cap);
+      const lab = new T.Mesh(new T.CylinderGeometry(.103, .103, .1, 14, 1, true), new T.MeshToonMaterial({ color: '#3aa66a', gradientMap: grad, side: T.DoubleSide })); lab.rotation.x = Math.PI / 2; lab.position.set(.03, 0, .6); holdRoot.add(lab);
+      for (let i = 0; i < 4; i++) { const b = new T.Mesh(gBean, mBean); b.scale.setScalar(.55); b.position.set(.03 + (i % 2 - .5) * .06, -.05 + (i > 1 ? .05 : 0), .52 + (i % 3) * .05); holdRoot.add(b); hBeans.push(b); }
       /* globo estirado sobre la boca de la botella (parte trasera) */
       const cup = new T.Mesh(new T.SphereGeometry(.115, 12, 9, 0, TAU, 0, Math.PI * .62), mat('#ff8a3d', { side: T.DoubleSide })); cup.rotation.x = -Math.PI / 2; cup.position.set(.03, 0, .38); hBal.add(cup);
       hBal.add(hKnot); hKnot.position.set(.03, 0, .3); holdRoot.add(hBal); }
@@ -207,21 +209,23 @@
       else if (e.button === 0 && EQ.aim) { e.stopImmediatePropagation(); e.preventDefault(); EQ.fireHeld = true; EQ.lmb = e.pointerId; tryFire(); }
       else if (e.button === 0) { EQ.down = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() }; }
     }, true);
+    /* con el botón derecho apretado el navegador NO emite pointerdown/mousedown para el izquierdo: solo un pointermove con buttons=3. Se detecta el flanco aquí */
+    cv.addEventListener('pointermove', e => { if (EQ.aim && EQ.on) { const l = !!(e.buttons & 1); if (l && !EQ.lpm) { EQ.lpm = true; EQ.fireHeld = true; tryFire(); } else if (!l && EQ.lpm) { EQ.lpm = false; EQ.fireHeld = false; } } }, true);
     cv.addEventListener('pointermove', e => { if (EQ.aim && EQ.aimId === e.pointerId && (e.buttons & 2)) { cam.yaw -= (e.movementX || 0) * .0055; cam.pitch = clamp(cam.pitch + (e.movementY || 0) * .0035, .08, 1.1); } }, true);
     cv.addEventListener('pointerup', e => {
-      if (e.button === 2 && EQ.aim) { EQ.aim = false; document.body.classList.remove('aimOn'); cam.zoom = EQ.pz || 1; if (EQ.pp) cam.pitch = EQ.pp; layoutFire(); }
+      if (e.button === 2 && EQ.aim) { EQ.aim = false; EQ.lpm = false; EQ.fireHeld = false; document.body.classList.remove('aimOn'); cam.zoom = EQ.pz || 1; if (EQ.pp) cam.pitch = EQ.pp; layoutFire(); }
       else if (e.button === 0) { if (EQ.lmb === e.pointerId) { EQ.fireHeld = false; EQ.lmb = null; }
         const d = EQ.down; EQ.down = null; if (d && d.id === e.pointerId && inW2() && !modalOpen && (EQ.on) && !EQ.aim && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8 && performance.now() - d.t < 450) { tryFire(); setTimeout(() => { walk = null; }, 0); } }
     }, true);
     window.addEventListener('blur', () => { if (EQ.aim) { EQ.aim = false; document.body.classList.remove('aimOn'); } EQ.fireHeld = false; });
     /* animación con la porotera: apuntar, pose de reposo y secuencia de inactividad */
-    const IDLE = { t: 0, pitch: 0, yaw: 0, pull: 0, bonk: 0, shot: false, hit: false, on: false };
-    const ib = new T.Mesh(gBean, mBean); ib.scale.setScalar(1.25); ib.visible = false; cg.add(ib);
+    const IDLE = { t: 0, pitch: 0, yaw: 0, pull: 0, bonk: 0, shot: false, hit: false, on: false }; CITY.IDLE = IDLE;
+    const ib = new T.Mesh(gBean, mBean); ib.scale.setScalar(1.25); ib.visible = false; cg.add(ib); CITY.ib = ib;
     const ease = x => x * x * (3 - 2 * x), seg2 = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
     W2.tick.push((t, dt) => {
       if (EQ.aim && EQ.on) cam.zoom += (.62 - cam.zoom) * Math.min(1, dt * 8);
       if (!(EQ.on && inW2()) || tomOn()) { IDLE.t = 0; IDLE.on = false; IDLE.pitch = IDLE.yaw = IDLE.pull = IDLE.bonk = 0; ib.visible = false; return; }
-      const moving = Math.hypot(player.vx || 0, player.vz || 0) > .5 || player.air || EQ.aim || EQ.rec > 0 || EQ.fireHeld || player.riding;
+      const moving = Math.hypot(player.vx || 0, player.vz || 0) > .5 || player.air || EQ.aim || (EQ.rec > 0 && performance.now() > (IDLE.recUntil || 0)) || EQ.fireHeld || player.riding;
       if (moving || modalOpen || paused) { if (!IDLE.on || moving) { IDLE.t = 0; IDLE.on = false; ib.visible = false; IDLE.pitch = IDLE.yaw = IDLE.pull = IDLE.bonk = 0; IDLE.shot = IDLE.hit = false; } return; }
       IDLE.t += dt; if (IDLE.t < 2.2) return; IDLE.on = true; try { idleT = 0; } catch (e) {}
       const k = IDLE.t - 2.2, L = 9.2; if (k > L) { IDLE.t = 1.2; IDLE.shot = IDLE.hit = false; IDLE.bonk = 0; return; }
@@ -231,7 +235,7 @@
       else if (k < 4.0) { yaw = .85 * (1 - ease(seg2(k, 2.6, 3.1))); pitch = -1.1 * ease(seg2(k, 2.6, 3.3)); pull = .15 + .75 * ease(seg2(k, 3.3, 4.0)); }
       else if (k < 4.6) { pitch = -1.1; pull = 0; }
       else { pitch = -1.1 + 1.25 * ease(seg2(k, 4.6, 5.9)); pull = 0; }
-      if (k >= 4.0 && !IDLE.shot) { IDLE.shot = true; EQ.rec = .28; if (window.S6) S6.shot(); const f = [Math.sin(player.yaw), Math.cos(player.yaw)]; IDLE.bx = player.x + f[0] * .35; IDLE.bz = player.z + f[1] * .35; IDLE.by = player.y + 2.3; IDLE.bt = 0; ib.visible = true; }
+      if (k >= 4.0 && !IDLE.shot) { IDLE.shot = true; EQ.rec = .28; IDLE.recUntil = performance.now() + 400; if (window.S6) S6.shot(); const f = [Math.sin(player.yaw), Math.cos(player.yaw)]; IDLE.bx = player.x + f[0] * .35; IDLE.bz = player.z + f[1] * .35; IDLE.by = player.y + 2.3; IDLE.bt = 0; ib.visible = true; }
       if (IDLE.shot && !IDLE.hit) { IDLE.bt += dt; const vy = 13, g = 14, T2 = IDLE.bt, hy = IDLE.by + vy * T2 - .5 * g * T2 * T2, ax = IDLE.bx + (player.x - IDLE.bx) * clamp(T2 / 2.05, 0, 1), az = IDLE.bz + (player.z - IDLE.bz) * clamp(T2 / 2.05, 0, 1); ib.position.set(ax, hy, az); ib.rotation.x += dt * 8;
         if (T2 > .4 && hy <= player.y + 1.95 && vy - g * T2 < 0) { IDLE.hit = true; ib.visible = false; IDLE.bonk = 1.7; burst(V(player.x, player.y + 2.1, player.z), 10, 3); splash(player.x, player.y + 2, player.z, 5, '#9a5a2d', 2); if (window.S6) { S6.hit && S6.hit(); setTimeout(() => S6.ouch && S6.ouch(), 90); } } }
       if (IDLE.bonk > 0) { IDLE.bonk -= dt; pitch = .15; yaw = 0; pull = 0; if (IDLE.bonk <= 0) IDLE.bonk = 0; }

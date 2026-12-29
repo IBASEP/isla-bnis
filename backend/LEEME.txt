@@ -14,7 +14,7 @@ Pasos (cPanel)
   2. Abre public_html/.htaccess (o créalo) y pega AL PRINCIPIO el contenido de htaccess-raiz.txt.
      Si ya tenías reglas ahí (WordPress, etc.), déjalas debajo y no las borres.
   3. Abre en el navegador:
-       https://isbastian.com/api/install.php?k=f2a2bbb2aaf05b049f31
+       https://isbastian.com/api/install.php?k=TU_INSTALL_KEY   (la install_key está en api/config.php; no la publiques)
      Debe mostrar todo con ✔ (crea las tablas y la cuenta del panel).
   4. BORRA projects/portafolio/api/install.php del servidor.
   5. Entra a https://isbastian.com/panel
@@ -25,7 +25,7 @@ Pasos (cPanel)
 
 Si no puedes entrar (por ejemplo, la coma final no era parte de la clave)
   - En phpMyAdmin ejecuta:  DELETE FROM settings;
-  - Vuelve a abrir api/install.php?k=f2a2bbb2aaf05b049f31 (si ya lo borraste, súbelo de nuevo) y prueba con la otra variante.
+  - Vuelve a abrir api/install.php?k=TU_INSTALL_KEY (si ya lo borraste, súbelo de nuevo) y prueba con la otra variante.
   - Para cambiar la clave inicial antes de instalar, genera un hash nuevo y reemplaza 'admin_hash' en api/config.php.
 
 Notas
