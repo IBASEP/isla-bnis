@@ -68,7 +68,7 @@ game = rd('p2_world.js') + "\n" + rd('p3_pets.js') + "\n" + rd('p4_bike.js') + "
 s = s.replace(m, game + "\n" + m)
 # parte que usa keys/jv/cam se coloca tras su declaración
 rep(cam_line, "  const cam = { yaw: .45, pitch: .98, zoom: 1, px: 0, pz: 5.5, f: 0, py: 0 };")
-rep("  const jv = { x: 0, y: 0 };", "  const jv = { x: 0, y: 0 };\n" + rd('p6_game.js') + "\n" + rd('p9_extra.js') + "\n" + rd('p10_round.js') + "\n" + rd('p11_worlds.js') + "\n" + rd('p12_round.js') + "\n" + rd('p13_round.js') + "\n" + rd('p14_round.js') + "\n" + rd('p15_round.js') + "\n" + rd('p16_round.js') + "\n" + rd('p17_audio.js') + "\n" + rd('p18_music.js') + "\n" + rd('p19_misc.js') + "\n" + rd('p20_tower.js') + "\n" + rd('p21_bikes.js') + "\n" + rd('p21_patch.js') + "\n" + rd('p21_skull.js') + "\n" + rd('p21_chars.js') + "\n" + rd('p22_round.js') + "\n" + rd('p23_city.js') + "\n" + rd('p23b_missions.js') + "\n" + rd('p23c_places.js') + "\n" + rd('p24_round5.js') + "\n" + rd('p25_sounds.js') + "\n" + rd('p26_arsenal.js') + "\n" + rd('p27_solid.js') + "\n" + rd('p28_round7.js'))
+rep("  const jv = { x: 0, y: 0 };", "  const jv = { x: 0, y: 0 };\n" + rd('p6_game.js') + "\n" + rd('p9_extra.js') + "\n" + rd('p10_round.js') + "\n" + rd('p11_worlds.js') + "\n" + rd('p12_round.js') + "\n" + rd('p13_round.js') + "\n" + rd('p14_round.js') + "\n" + rd('p15_round.js') + "\n" + rd('p16_round.js') + "\n" + rd('p17_audio.js') + "\n" + rd('p18_music.js') + "\n" + rd('p19_misc.js') + "\n" + rd('p20_tower.js') + "\n" + rd('p21_bikes.js') + "\n" + rd('p21_patch.js') + "\n" + rd('p21_skull.js') + "\n" + rd('p21_chars.js') + "\n" + rd('p22_round.js') + "\n" + rd('p23_city.js') + "\n" + rd('p23b_missions.js') + "\n" + rd('p23c_places.js') + "\n" + rd('p24_round5.js') + "\n" + rd('p25_sounds.js') + "\n" + rd('p26_arsenal.js') + "\n" + rd('p27_solid.js') + "\n" + rd('p28_round7.js') + "\n" + rd('p29_real.js'))
 
 # jump
 a = s.index("  function jump() {"); b = s.index("\n", a)
@@ -138,6 +138,7 @@ rep("'WASD o flechas para moverte, Shift corre, Espacio salta (doble salto). Arr
 # fix: applyWorld al arrancar
 rep("  setTod(0, true);\n", "  setTod(0, true); applyWorld();\n")
 exec(open('patchA_base.py').read())
+exec(open('patchB_real.py').read())
 pathlib.Path('isla-bnis.html').write_text(s)
 print('listo', len(s))
 # --- mobile HUD: compact counters (labels hidden) so they fit beside the title
