@@ -6895,19 +6895,46 @@ const QRM = { n: 65, b: '/m1W4424QT/Ba7GAN0PaUG6eeTUwLw6rt1tHC0cOOuXbp1FrPkNJyuw
   }
 
   /* --- ambientes de los mundos temáticos --- */
-  const AMBW = {
+  const AMB0 = {
     musica: { zen: '#1a0a58', hor: '#ff3fae', gnd: '#6e1a98', glow: '#5af2ff', acc: '#35e8ff', accA: .75, sp: [20, 15, -30], sunC: '#ff86e0', si: .82, hs: '#7f5cff', hg: '#ff4fb8', hi: .7, star: .95, fog: [200, 900], ex: 1.08, halo: 1.6, glowA: 1.2, disc: .06 },
     boveda: { zen: '#04101c', hor: '#2f80a6', gnd: '#1b4a63', glow: '#c4e6ff', acc: '#2fb8ff', accA: .12, sp: [-12, 30, 10], sunC: '#cfe6ff', si: .55, hs: '#6aa6d8', hg: '#2a5a7a', hi: .6, star: .4, fog: [150, 700], ex: .95, halo: 1.0, glowA: .55, disc: .03 },
     edps: { zen: '#6f9bc7', hor: '#ead4a8', gnd: '#d8c094', glow: '#ffe2ae', acc: '#ffd9a0', accA: 0, sp: [26, 24, 12], sunC: '#ffd89c', si: .74, hs: '#c4d2e0', hg: '#d9be8e', hi: .46, star: 0, fog: [70, 480], ex: .94, halo: .7, glowA: 1.6, disc: .05 },
     historia: { zen: '#5a9ae0', hor: '#ffd8a2', gnd: '#ffe6c6', glow: '#ffbd6c', acc: '#ffb070', accA: 0, sp: [-30, 12, 18], sunC: '#ffc27c', si: .92, hs: '#9ec8f6', hg: '#e8c88a', hi: .5, star: 0, fog: [140, 760], ex: .95, halo: 1.1, glowA: 1.5, disc: .055 }
   };
-  const AC = {}; Object.keys(AMBW).forEach(k => { const a = AMBW[k]; AC[k] = { zen: new T.Color(a.zen), hor: new T.Color(a.hor), gnd: new T.Color(a.gnd), glow: new T.Color(a.glow), acc: new T.Color(a.acc), sunC: new T.Color(a.sunC), hs: new T.Color(a.hs), hg: new T.Color(a.hg), sp: V(...a.sp) }; });
+  /* cada mundo conserva su carácter en los tres momentos del botón Día / Atardecer / Noche */
+  const AMBV = {
+    musica: {
+      day: { zen: '#3a1c9c', hor: '#ff6fcb', gnd: '#8a2ab0', hs: '#9a7cff', hg: '#ff6fc8', si: .95, hi: .78, star: .45, ex: 1.04 },
+      dusk: {},
+      night: { zen: '#06021e', hor: '#6a1ab0', gnd: '#2c0a5e', glow: '#5af2ff', accA: .95, sunC: '#8a7cff', hs: '#5a3cd0', hg: '#c02fa0', si: .5, hi: .5, star: 1, ex: 1.2, halo: 1.9 }
+    },
+    boveda: {
+      day: { zen: '#0a2238', hor: '#4fa2c8', gnd: '#2a6283', hs: '#8cc0e8', hg: '#3a6c8c', si: .68, hi: .72, star: .1, ex: 1.0 },
+      dusk: { zen: '#0c1a38', hor: '#7284c0', gnd: '#344478', glow: '#ffc8a8', sunC: '#e8d0ff', hs: '#7a88d0', hg: '#4a4a86', si: .52, hi: .55, star: .3, ex: 1.02 },
+      night: { zen: '#020810', hor: '#16405e', gnd: '#0e2a40', glow: '#a4d4ff', sunC: '#a8d0ff', hs: '#3a78a8', hg: '#183c58', si: .34, hi: .4, star: .8, ex: 1.14 }
+    },
+    edps: {
+      day: {},
+      dusk: { zen: '#6a5c9c', hor: '#ffb27a', gnd: '#e0a070', glow: '#ff9a52', acc: '#ffb070', sp: [-26, 9, 16], sunC: '#ff9c62', hs: '#b8b0d8', hg: '#d59a68', si: .72, hi: .44, ex: .98, halo: 1.1 },
+      night: { zen: '#0e1448', hor: '#44559a', gnd: '#34446e', glow: '#b4c4ff', acc: '#9fb4ff', sp: [14, 30, -10], sunC: '#9fb2ff', hs: '#6a78c0', hg: '#4a4a82', si: .42, hi: .56, star: .8, ex: 1.12, halo: .6 }
+    },
+    historia: {
+      day: { zen: '#4a8ee6', hor: '#ffe6bc', gnd: '#fff0d8', hs: '#a8d0f8', si: 1.0, ex: .97 },
+      dusk: { zen: '#5a5ac4', hor: '#ff9a78', gnd: '#ffc0a0', glow: '#ff7a4a', acc: '#ff9a70', sp: [-30, 6, 18], sunC: '#ff8c5a', hs: '#a49ae0', hg: '#e8a078', si: .82, hi: .5, ex: 1.0, halo: 1.3 },
+      night: { zen: '#0e1860', hor: '#3a52b4', gnd: '#33449e', glow: '#a9bdff', acc: '#7a8cff', sp: [20, 28, -16], sunC: '#aab8ff', hs: '#5a6ec8', hg: '#4a4a94', si: .5, hi: .66, star: .9, ex: 1.14, halo: .7 }
+    }
+  };
+  const AMBW = {}, AC = {};
+  Object.keys(AMB0).forEach(w => ['day', 'dusk', 'night'].forEach(n => {
+    const a = AMBW[w + '|' + n] = Object.assign({}, AMB0[w], AMBV[w][n]);
+    AC[w + '|' + n] = { zen: new T.Color(a.zen), hor: new T.Color(a.hor), gnd: new T.Color(a.gnd), glow: new T.Color(a.glow), acc: new T.Color(a.acc), sunC: new T.Color(a.sunC), hs: new T.Color(a.hs), hg: new T.Color(a.hg), sp: V(...a.sp) };
+  }));
   /* valores actuales (se acercan suavemente al ambiente activo) */
   const AMB = { zen: new T.Color(), hor: new T.Color(), gnd: new T.Color(), glow: new T.Color(), acc: new T.Color(), sunC: new T.Color(), hs: new T.Color(), hg: new T.Color(), sp: V(0, 1, 0), accA: 0, si: .7, hi: .5, star: 0, ex: 1.1, halo: 1, glowA: 1, disc: .045, fn: 90, ff: 260, init: false };
   const SUNSP = V(22, 34, 14);
   const tmpC = new T.Color(), tgt = { zen: new T.Color(), hor: new T.Color(), gnd: new T.Color(), glow: new T.Color(), acc: new T.Color(), sunC: new T.Color(), hs: new T.Color(), hg: new T.Color(), sp: V(0, 1, 0) };
   function ambFrame(dt, t) {
-    const id = W && W.id, a = AMBW[id], c = AC[id]; let accA, si, hi, star, ex, halo, glowA, disc, fn, ff;
+    const id = W && W.id, key = id + '|' + ['day', 'dusk', 'night'][todIdx], a = AMBW[key], c = AC[key]; let accA, si, hi, star, ex, halo, glowA, disc, fn, ff;
     if (a) {
       tgt.zen.copy(c.zen); tgt.hor.copy(c.hor); tgt.gnd.copy(c.gnd); tgt.glow.copy(c.glow); tgt.acc.copy(c.acc); tgt.sunC.copy(c.sunC); tgt.hs.copy(c.hs); tgt.hg.copy(c.hg); tgt.sp.copy(c.sp);
       accA = a.accA; si = a.si; hi = a.hi; star = a.star; ex = a.ex; halo = a.halo; glowA = a.glowA; disc = a.disc; fn = a.fog[0]; ff = a.fog[1];
@@ -6918,7 +6945,7 @@ const QRM = { n: 65, b: '/m1W4424QT/Ba7GAN0PaUG6eeTUwLw6rt1tHC0cOOuXbp1FrPkNJyuw
       ex = TOD.day.ex + (TOD.night.ex - TOD.day.ex) * o.star + (TOD.dusk.ex - TOD.day.ex) * Math.max(0, Math.min(1, o.lamp * 1.8)) * (1 - o.star);
       fn = W.fog[0]; ff = W.fog[1];
     }
-    const k = AMB.init ? 1 - Math.exp(-dt * 4.5) : 1; AMB.init = true;
+    const k = AMB.init ? 1 - Math.exp(-dt * (a ? 2.6 : 4.5)) : 1; AMB.init = true;
     ['zen', 'hor', 'gnd', 'glow', 'acc', 'sunC', 'hs', 'hg'].forEach(n => AMB[n].lerp(tgt[n], k)); AMB.sp.lerp(tgt.sp, k);
     const L = (x, y) => x + (y - x) * k;
     AMB.accA = L(AMB.accA, accA); AMB.si = L(AMB.si, si); AMB.hi = L(AMB.hi, hi); AMB.star = L(AMB.star, star); AMB.ex = L(AMB.ex, ex); AMB.halo = L(AMB.halo, halo); AMB.glowA = L(AMB.glowA, glowA); AMB.disc = L(AMB.disc, disc); AMB.fn = L(AMB.fn, fn); AMB.ff = L(AMB.ff, ff);
